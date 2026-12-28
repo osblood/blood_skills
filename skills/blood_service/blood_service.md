@@ -67,10 +67,10 @@ It needs Blood 0.0.25 (/skill:blood_install), the checkouts `blood_oschema` and 
 1. Copy the contract, under its own name, and set `CONTRACT = <name>` in `repo.mk` (/skill:blood_makefile): `rsync -a --delete ~/hero/code/<rust_repo>/services/<name>/ services/<name>/`, and commit that by itself.
 2. `target/bin/oschema ids services/<name>/oschemas <name>` in `blood_oschema` gives each method id. They must be those of Rust.
 3. `make gen`, then write the methods. What is not written answers *not made yet*, so you can go domain by domain.
-4. Let one list of calls run against both, and compare the answers line by line. See `blood_planner/compatibility_test`.
+4. Let one list of calls run against both, and compare the answers line by line. See `blood_business/compatibility_test`: one Python file for each domain, the same calls to both through hero_router, and a call that both refuse for its form counts as a mistake in the list. Or `blood_planner/compatibility_test`, with a client in Blood.
 5. For stored rows: let Rust open a file that Blood wrote, and the reverse.
 
-Examples to read: `blood_planner/server` (12 domains, stored), `blood_foundry/server` (own storage), `blood_office/ui` (a window and a service in one program). Live streams: see [Writing the Service](./references/writing.md).
+Examples to read: `blood_planner/server` (12 domains, stored), `blood_business/server` (13 domains, stored, with a ledger and demo data in the program), `blood_foundry/server` (own storage), `blood_office/ui` (a window and a service in one program). Live streams: see [Writing the Service](./references/writing.md).
 
 ## Check your work
 
