@@ -62,7 +62,8 @@ test-compat-big: ## With very large files (slow)
 |---|---|
 | `NAME` | the first folder in `services/`. Set it when that is a contract of a Rust service |
 | `DIR`, `PKG` | `server`, and the name in its `package.blood` |
-| `SCHEMAS` | `services/<NAME>/oschemas` |
+| `CONTRACT` | `NAME`. The folder in `services/`, when that has the name of the Rust service: `blood_planner` has `CONTRACT = hero_planner` |
+| `SCHEMAS` | `services/<CONTRACT>/oschemas` |
 | `INTEGRATION_CMD`, `COMPAT_CMD` | the two `run.sh` above, when they are there |
 
 ## Rules

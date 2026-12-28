@@ -64,13 +64,13 @@ It needs Blood 0.0.25 (/skill:blood_install), the checkouts `blood_oschema` and 
 
 ## An existing Rust service in Blood
 
-1. Copy the contract: `rsync -a --delete ~/hero/code/<rust_repo>/services/<name>/ services/<name>/`, and commit that by itself.
+1. Copy the contract, under its own name, and set `CONTRACT = <name>` in `repo.mk` (/skill:blood_makefile): `rsync -a --delete ~/hero/code/<rust_repo>/services/<name>/ services/<name>/`, and commit that by itself.
 2. `target/bin/oschema ids services/<name>/oschemas <name>` in `blood_oschema` gives each method id. They must be those of Rust.
 3. `make gen`, then write the methods. What is not written answers *not made yet*, so you can go domain by domain.
-4. Let one list of calls run against both, and compare the answers line by line. See `blood_oschema/compatibility_test`.
+4. Let one list of calls run against both, and compare the answers line by line. See `blood_planner/compatibility_test`.
 5. For stored rows: let Rust open a file that Blood wrote, and the reverse.
 
-Examples to read: `blood_oschema/planner` (13 domains, stored), `blood_foundry/server` (own storage), `blood_office/ui` (a window and a service in one program). Live streams: see [Writing the Service](./references/writing.md).
+Examples to read: `blood_planner/server` (12 domains, stored), `blood_foundry/server` (own storage), `blood_office/ui` (a window and a service in one program). Live streams: see [Writing the Service](./references/writing.md).
 
 ## Check your work
 

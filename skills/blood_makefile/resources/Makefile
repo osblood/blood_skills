@@ -1,4 +1,4 @@
-# Standard Makefile for a Hero service in Blood, version 3. `make` shows what it can do.
+# Standard Makefile for a Hero service in Blood, version 4. `make` shows what it can do.
 #
 # This file is THE SAME in every Blood repo: do not change it here. What is special for this repo
 # goes in repo.mk. Source: skill blood_makefile, blood_skills. The targets have the names of the
@@ -11,10 +11,12 @@ include lib.mk
 
 # --- what this repo is (repo.mk may set these) -------------------------------
 # NAME: the service. PKG: its Blood package. DIR: the folder of that package.
+# CONTRACT: the folder in services/, when the service has the contract of a Rust one with another name.
 NAME     ?= $(notdir $(patsubst %/,%,$(firstword $(wildcard services/*/))))
 DIR      ?= server
 PKG      ?= $(shell sed -n 's/^ *name: "\([^"]*\)".*/\1/p' $(DIR)/package.blood | head -1)
-SCHEMAS  ?= services/$(NAME)/oschemas
+CONTRACT ?= $(NAME)
+SCHEMAS  ?= services/$(CONTRACT)/oschemas
 INTEGRATION_CMD ?= $(if $(wildcard integration_test/run.sh),integration_test/run.sh,echo "$(NAME) has no integration_test/run.sh")
 COMPAT_CMD      ?= $(if $(wildcard compatibility_test/run.sh),compatibility_test/run.sh,echo "$(NAME) has no compatibility_test/run.sh")
 
@@ -45,9 +47,9 @@ help: ## Show this list
 ##@ Build
 gen: libs stamp ## Write gen/ from the oschemas; says what you have to add
 	@$(MAKE) --no-print-directory -C $(OSCHEMA_REPO) generator >/dev/null
-	@$(OSCHEMA) gen $(SCHEMAS) $(NAME) $(DIR) $(PKG)
-	@# All of services/NAME goes in the program, when package.blood asks for it (skill blood_one_binary).
-	@! grep -qs hero_carried $(DIR)/package.blood || $(OSCHEMA) meta services/$(NAME) $(NAME) $(DIR) $(PKG) "$(COMMIT)"
+	@$(OSCHEMA) gen $(SCHEMAS) $(CONTRACT) $(DIR) $(PKG)
+	@# All of services/CONTRACT goes in the program, when package.blood asks for it (skill blood_one_binary).
+	@! grep -qs hero_carried $(DIR)/package.blood || $(OSCHEMA) meta services/$(CONTRACT) $(CONTRACT) $(DIR) $(PKG) "$(COMMIT)"
 
 stamp:
 	@mkdir -p target
@@ -65,7 +67,7 @@ install: release ## Build and put it in ~/hero/bin
 
 ##@ Check and test
 gen-check: libs ## Fails when gen/ or lib/ is not what it was made from
-	@$(OSCHEMA) check $(SCHEMAS) $(NAME) $(DIR) $(PKG)
+	@$(OSCHEMA) check $(SCHEMAS) $(CONTRACT) $(DIR) $(PKG)
 	@$(MAKE) --no-print-directory libs-check
 
 lint: gen ## What the linter says of our own code

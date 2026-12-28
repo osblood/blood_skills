@@ -10,7 +10,7 @@ State of 28 December 2026. **Look here before you promise something**, and chang
 | INFO, CALL, live streams on `rpc_bin.sock` | with the Rust client |
 | sessions: hero_router says who calls | each call; the answer is kept 30 seconds |
 | the SQLite file of stored types | each opens the file of the other |
-| run by hero_proc, a clean stop, back after `kill -9` | `blood_oschema/integration_test`, and the template |
+| run by hero_proc, a clean stop, back after `kill -9` | `blood_planner/integration_test`, and the template |
 | the standard commands and exit codes | the template |
 | called as JSON through hero_router, on this Hero | the template, `blood_office` and `blood_foundry`. From another Hero it was not tried |
 
