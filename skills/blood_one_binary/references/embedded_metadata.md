@@ -20,6 +20,8 @@
 
 3. The Makefile: nothing. `make gen` of the standard one (version 3) sees the line in `package.blood`, and packs.
 
+A repo with a script of its own in place of `oschema` must pass `meta` on with all its arguments, the commit too.
+
 `<name> --meta` then shows the files. hero_router can call the service about a minute after it starts, without a checkout and without the build farm.
 
 A service that runs under another name than its contract, such as blood_planner with `services/hero_planner`, needs nothing special: the documents do not hold the name.
