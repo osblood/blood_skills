@@ -9,7 +9,7 @@ For an `.hview` app in Hero Navigator use /skill:hero_navigator_debug, for a web
 You need tools named `mcp__blood_ui__ui_...`. Claude Code may list them by name only: load them with ToolSearch (`blood_ui`) first. If they are nowhere:
 
 ```bash
-cd ~/hero/code/blood_office && make mcp      # builds, and gives them to Claude Code
+cd ~/hero/code/blood_lib && make mcp      # builds, and gives them to Claude Code
 ```
 
 **A session that is open already does not get them.** Start a new one, or use [greeter_test.py](./examples/greeter_test.py), which calls the same server from a script.
@@ -50,11 +50,11 @@ After a change in the code: stop, build, start again. A running window is the ol
 **In most programs one word changes:** `ui.run` becomes `ui_debug.run`, with the same arguments. Nothing is different until the program is started with `--debug NAME`.
 
 ```bash
-S=~/hero/code/blood_skills/skills/blood_ui_debug
-$S/scripts/add_window.sh ~/hero/code/my_app greeter    # a new repo, with a small program that works
-$S/scripts/add_window.sh ~/hero/code/my_app            # a repo with a window already: only what it needs
-cd ~/hero/code/my_app && ./build_window.sh greeter.main target/greeter
+~/hero/code/blood_lib/scripts/new_window.sh ~/hero/code/my_app greeter    # a new repo, with a small program that works
+cd ~/hero/code/my_app && make
 ```
+
+**A repo with a window already:** take the libraries `rpcbin`, `command_line`, `ui_debug_api` and `ui_debug` from `blood_lib` (/skill:blood_lib), and change `main` as in [Inside a Program](./references/program.md).
 
 Then the program can start its own window for tests, with the commands of every Blood program (/skill:blood_one_binary):
 
@@ -64,7 +64,7 @@ target/greeter --list
 target/greeter --stop --debug test_one
 ```
 
-`ui_list` and the other tools find it. Files that are there already are kept. The script says what you still have to add yourself.
+`ui_list` and the other tools find it.
 
 How it works inside, a program with its own loop or its own painting, and what the machine needs: [Inside a Program](./references/program.md).
 

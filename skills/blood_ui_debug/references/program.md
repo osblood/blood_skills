@@ -2,15 +2,9 @@
 
 ## What goes in the repo
 
-| Folder | What it is |
-|---|---|
-| `vendor/rpcbin` | binary RPC, a copy from `blood_office`, which has it from `blood_oschema` |
-| `vendor/command_line` | the words `--start`, `--stop`, `--list`, `--debug` and the others, a copy of the same kind |
-| `vendor/ui_debug/api` | the calls, without `ui` |
-| `vendor/ui_debug/window` | the package `ui_debug`: what your program uses |
-| `build_window.sh` | builds with the libraries in `~/.local/blood-ui` |
+The members `lib/rpcbin`, `lib/command_line`, `lib/ui_debug_api` and `lib/ui_debug` in `workspace.blood`. `make` brings them in from `../blood_lib`: /skill:blood_lib. Never change them in your own repo.
 
-Never change the copies: change `blood_office`, and run `add_window.sh` again. It writes the copies anew and keeps your own files.
+Build with `../blood_lib/scripts/build_window.py PACKAGE.main target/NAME`, in the folder of your repo. It uses the UI libraries in `~/.local/blood-ui`.
 
 ## The package
 
@@ -21,13 +15,13 @@ Package {
     ffi: .Some { value: Ffi { symbols: [] } }
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
-        Dep { name: "command_line", source: .Path { path: "../vendor/command_line" } }
-        Dep { name: "ui_debug", source: .Path { path: "../vendor/ui_debug/window" } }
+        Dep { name: "command_line", source: .Path { path: "../lib/command_line" } }
+        Dep { name: "ui_debug", source: .Path { path: "../lib/ui_debug" } }
     ]
 }
 ```
 
-Keep each `Dep` on one line: `build_window.sh` changes those lines in its own copy. All four folders in `vendor` are members in `workspace.blood`. Run `blood pkg lock` after a change.
+Keep each `Dep` on one line: `build_window.py` changes those lines in its own copy. Run `blood pkg lock` after a change.
 
 ```blood
 pub fn main() -> u8 {
@@ -65,7 +59,7 @@ Input goes the way of the system's own, through the loop of the program. So a te
 
 - Blood 0.0.25 (/skill:blood_install), and its source in `~/hero/code/blood`, with the tag `v0.0.25`.
 - hero_router, running: it says who may use the window. hero_proc too, else windows run in screen.
-- `~/.local/blood-ui`: Clang 19, wgpu-native 29, a graphics card in software, the UI libraries and fonts. **It was put together by hand on one machine, and there is no installer yet.** What is in it is in `docs/blood_office_manual/03_build_and_test.md` of `blood_office`. With the libraries in the system, plain `blood build` should do; that was not tried.
+- `~/.local/blood-ui`: Clang 19, wgpu-native 29, a graphics card in software, the UI libraries and fonts. **It was put together by hand on one machine, and there is no installer yet.** What is in it is in the manual of `blood_lib`, *A Window That Can Be Tested*. With the libraries in the system, plain `blood build` should do; that was not tried.
 
 Tested on Linux only.
 
