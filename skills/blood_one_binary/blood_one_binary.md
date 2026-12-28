@@ -19,7 +19,7 @@ State of 28 December 2026. Update a line when it changes.
 | `--debug`: tests and agents see and use the window | not built | **works**, for programs with a window: /skill:blood_ui_debug |
 | calls and live streams on `rpc_bin.sock` | works | works |
 | the commit in the program | `lab build` | works, from the Makefile |
-| metadata in the program, `META`, `--meta` | works | **works**: `blood_planner`, `blood_publisher` and the template. Not yet in `blood_office` and `blood_foundry` |
+| metadata in the program, `META`, `--meta` | works | **works**: `blood_planner`, `blood_publisher`, `blood_office` and the template. Not yet in `blood_foundry` |
 | the router asks the service what it can do | works | works |
 
 ## The folder that goes in
