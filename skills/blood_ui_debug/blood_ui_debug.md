@@ -9,7 +9,8 @@ For an `.hview` app in Hero Navigator use /skill:hero_navigator_debug, for a web
 You need tools named `mcp__blood_ui__ui_...`. Claude Code may list them by name only: load them with ToolSearch (`blood_ui`) first. If they are nowhere:
 
 ```bash
-cd ~/hero/code/blood_lib && make mcp      # builds, and gives them to Claude Code
+make setup       # in any Blood repo with a window: builds the tools
+make claude      # shows the command that gives them to Claude Code
 ```
 
 **A session that is open already does not get them.** Start a new one, or use [greeter_test.py](./examples/greeter_test.py), which calls the same server from a script.

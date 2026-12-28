@@ -2,6 +2,12 @@
 
 Our repos use **0.0.25**. Blood is pre-alpha: another version may not compile them, so never take "latest".
 
+## In one of our repos: `make setup`
+
+It looks what the machine has, and installs what is missing, without root: Blood, `blood_lib`, and for a program with a window the UI libraries. Every build does the same look. `make setup-check` only looks. The manual, `blood_lib/docs/blood_lib_manual/09_install.md`, has the details, also for a Mac.
+
+What follows is by hand, for a machine without our repos.
+
 ## Is it there?
 
 ```bash

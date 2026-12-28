@@ -57,11 +57,12 @@ Input goes the way of the system's own, through the loop of the program. So a te
 
 ## What the machine needs
 
-- Blood 0.0.25 (/skill:blood_install), and its source in `~/hero/code/blood`, with the tag `v0.0.25`.
-- hero_router, running: it says who may use the window. hero_proc too, else windows run in screen.
-- `~/.local/blood-ui`: Clang 19, wgpu-native 29, a graphics card in software, the UI libraries and fonts. **It was put together by hand on one machine, and there is no installer yet.** What is in it is in the manual of `blood_lib`, *A Window That Can Be Tested*. With the libraries in the system, plain `blood build` should do; that was not tried.
+**`make setup` in your repo installs it**, and every build looks whether it has the right version (/skill:blood_install):
 
-Tested on Linux only.
+- Blood 0.0.25, and on Linux `~/.local/blood-ui`: Clang 19, wgpu-native 29, a graphics card in software and the UI libraries.
+- hero_router, running: it says who may use the window. hero_proc too, else windows run in screen. `make setup` only says whether these are there.
+
+Tested on Linux only. The code compiles for macOS, but was not run there yet.
 
 ## How fast
 
