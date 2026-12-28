@@ -1,4 +1,4 @@
-# Standard Makefile for a Hero service in Blood, version 1. `make` shows what it can do.
+# Standard Makefile for a Hero service in Blood, version 2. `make` shows what it can do.
 #
 # This file is THE SAME in every Blood repo: do not change it here. What is special for this repo
 # goes in repo.mk. Source: skill blood_makefile, blood_skills. The targets have the names of the
@@ -6,6 +6,8 @@
 
 .DEFAULT_GOAL := help
 -include repo.mk
+# The shared libraries, from ../blood_lib into lib/: libs, libs-check, libs-pin (skill blood_lib).
+include lib.mk
 
 # --- what this repo is (repo.mk may set these) -------------------------------
 # NAME: the service. PKG: its Blood package. DIR: the folder of that package.
@@ -29,7 +31,7 @@ OSCHEMA := $(OSCHEMA_REPO)/target/bin/oschema
 # The commit goes in only when all is committed: another name would be a lie.
 COMMIT  := $(shell [ -z "$$(git status --porcelain 2>/dev/null)" ] && git rev-parse HEAD 2>/dev/null)
 
-.PHONY: help gen gen-check stamp vendor build release install lint check test test-integration \
+.PHONY: help gen gen-check stamp build release install lint check test test-integration \
         test-compat test-all run run-fg start stop restart status logs info push
 
 help: ## Show this list
@@ -41,7 +43,7 @@ help: ## Show this list
 	@echo "Options: FILTER=<test>  LINES=<n>  M='<message>'"
 
 ##@ Build
-gen: stamp ## Write gen/ from the oschemas; says what you have to add
+gen: libs stamp ## Write gen/ from the oschemas; says what you have to add
 	@$(MAKE) --no-print-directory -C $(OSCHEMA_REPO) generator >/dev/null
 	@$(OSCHEMA) gen $(SCHEMAS) $(NAME) $(DIR) $(PKG)
 
@@ -49,9 +51,6 @@ stamp:
 	@mkdir -p target
 	@printf '/// Written by make: empty when something was not committed.\nnamespace $(PKG)\n\npub const COMMIT: str = "$(COMMIT)"\n' > target/stamp.new
 	@cmp -s target/stamp.new $(DIR)/stamp.blood || cp target/stamp.new $(DIR)/stamp.blood
-
-vendor: ## Take rpcbin, store and command_line again from blood_oschema
-	vendor/update.sh
 
 build: gen ## The one binary, for debug: builds fast
 	@blood build --dev $(PKG).main -o target/$(NAME)
@@ -63,12 +62,12 @@ install: release ## Build and put it in ~/hero/bin
 	@install -D target/$(NAME) $(BIN)/$(NAME)
 
 ##@ Check and test
-gen-check: ## Fails when gen/ or vendor/ is not what it was made from
+gen-check: libs ## Fails when gen/ or lib/ is not what it was made from
 	@$(OSCHEMA) check $(SCHEMAS) $(NAME) $(DIR) $(PKG)
-	@vendor/update.sh check
+	@$(MAKE) --no-print-directory libs-check
 
 lint: gen ## What the linter says of our own code
-	@out=$$(blood lint 2>&1 | grep -E "lint\[" | grep -vE "^(vendor/|.*/gen/)" || true); [ -z "$$out" ] || { echo "$$out"; exit 1; }
+	@out=$$(blood lint 2>&1 | grep -E "lint\[" | grep -vE "^(lib/|.*/gen/)" || true); [ -z "$$out" ] || { echo "$$out"; exit 1; }
 
 check: gen gen-check lint test ## What must be good before a push
 	@blood check
@@ -103,5 +102,6 @@ logs: ## The last LINES lines
 	@$(BIN)/$(NAME) --logs -n $(LINES)
 
 ##@ Repo
-push: ## Commit all and push this branch: make push M='why'
+push: libs ## Commit all and push this branch: make push M='why'. Push blood_lib first
+	$(if $(M),@$(MAKE) --no-print-directory libs-pin)
 	$(if $(M),lab repo push -m "$(M)" --no-dependents,$(error say why: make push M='...'))

@@ -9,6 +9,7 @@ Blood is pre-alpha, and all of this is research: no Hero runs on it.
 | write Blood | /skill:blood, and what we learned in /skill:blood_use |
 | know what goes in `services/` and in the program, and the command line | /skill:blood_one_binary |
 | build, test and run with `make` | /skill:blood_makefile |
+| use or change a shared library | /skill:blood_lib |
 | write the methods, store rows, call others, stream | [Writing the Service](./references/writing.md) |
 | know what a caller can count on, and what is missing | [Compatible with Hero](./references/compatible.md) |
 | see the smallest service, in one file | /skill:blood_oschema |
@@ -28,7 +29,7 @@ make test-integration
 
 This is a whole service: one stored type, one method of its own, all standard commands. Files that are in the folder already are kept. Then replace the schema in `services/<name>/oschemas/` by yours, and let `make gen` say what to add.
 
-It needs Blood 0.0.25 (/skill:blood_install), the checkout `blood_oschema`, and hero_proc and hero_router running.
+It needs Blood 0.0.25 (/skill:blood_install), the checkouts `blood_oschema` and `blood_lib` beside it, and hero_proc and hero_router running.
 
 ## The repo
 
@@ -45,7 +46,8 @@ It needs Blood 0.0.25 (/skill:blood_install), the checkout `blood_oschema`, and 
 │   ├── <domain>_rules.blood   yours: what a row must obey
 │   ├── gen/                   made by `oschema`, not in Git
 │   └── stamp.blood            made by make: the commit, not in Git
-├── vendor/{rpcbin,store,command_line}   copies from blood_oschema, made by vendor/update.sh
+├── lib.mk, lib.rev            where the shared libraries come from, and which commit
+├── lib/{rpcbin,store,command_line}   brought from ../blood_lib by make, not in Git
 └── integration_test/run.sh
 ```
 
@@ -53,10 +55,10 @@ It needs Blood 0.0.25 (/skill:blood_install), the checkout `blood_oschema`, and 
 
 1. **The contract comes first.** For a service that exists in Rust, copy its `services/<name>/` and change nothing in it. The Rust repo stays the source.
 2. **One program.** Server and command line are the same file; there is no `_server` or `_client` beside it.
-3. **Never edit `gen/` or `vendor/`.** Change the schema or `blood_oschema`.
+3. **Never edit `gen/` or `lib/`.** Change the schema, or the library in `blood_lib` (/skill:blood_lib).
 4. **Only `rpc_bin.sock`.** No HTTP and no JSON in the service: hero_router does that.
 5. **Another name, another service.** The name is part of each method id. A Blood service beside a running Rust one has its own name, its own data folder, and is called by that name.
-6. **If two services would have the same line, it belongs in `blood_oschema`.**
+6. **If two services would have the same line, it belongs in `blood_lib`.**
 7. **Write the version of Blood in `workspace.blood`,** and move to a new one on purpose.
 8. **Never open the file of a running Rust service.** Test on a copy, with a service that has `test_` in its name.
 

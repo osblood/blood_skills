@@ -53,7 +53,7 @@ In `service.otoml`: `[[programs]]` has `dir = "server"`, and `[run]` has `args =
 ## Bring an older Blood repo to it
 
 - [ ] one package has a `main`; the commands of the client program are own commands of the service
-- [ ] the library `command_line` is in `vendor/`, and `main` calls `command_line.standard(..)` first. A copied `command_line.blood` is gone
+- [ ] the library `command_line` comes from `blood_lib` (/skill:blood_lib), and `main` calls `command_line.standard(..)` first. A copied `command_line.blood` is gone
 - [ ] hero_proc runs `<name> --server`, registered by the program itself
 - [ ] name and data folder are no arguments any more. A test that needs another name gets a build of its own, or a variable that only the test sets
 - [ ] the Makefile is the standard one, with the rest in `repo.mk` (/skill:blood_makefile)

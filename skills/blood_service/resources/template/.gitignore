@@ -1,3 +1,4 @@
 target/
 server/gen/
 server/stamp.blood
+/lib/

@@ -1,5 +1,6 @@
 export PATH := $(HOME)/.local/blood:$(PATH)
 OSCHEMA := ../blood_oschema
+BLOOD_LIB := ../blood_lib
 WALK    := target/notes
 
 .DEFAULT_GOAL := help
@@ -21,9 +22,9 @@ test-lessons: ## The examples of blood_use
 	cd target/lessons && blood --all-errors check && blood test
 
 test-notes: ## The steps of blood_oschema, with the real hero_router
-	@mkdir -p $(WALK)/vendor $(WALK)/target
+	@mkdir -p $(WALK)/target
 	@cp -r skills/blood_oschema/examples/notes/. $(WALK)/
-	@at=rpcbin; git -C $(OSCHEMA) cat-file -e HEAD:lib/rpcbin 2>/dev/null && at=lib/rpcbin; mkdir -p $(WALK)/vendor/rpcbin; git -C $(OSCHEMA) archive HEAD:$$at | tar -x -C $(WALK)/vendor/rpcbin
+	@$(BLOOD_LIB)/scripts/use.sh $(WALK)
 	$(OSCHEMA)/target/bin/oschema gen $(WALK)/services/notes/oschemas notes $(WALK)/notes notes
 	cd $(WALK) && blood pkg lock && blood --all-errors check && blood test notes && blood build notes.main -o target/notes
 	cd $(WALK) && { target/notes & p=$$!; sleep 1; target/notes try; r=$$?; kill $$p; wait $$p && exit $$r; }
@@ -31,7 +32,7 @@ test-notes: ## The steps of blood_oschema, with the real hero_router
 test-template: ## A service from the template of blood_service: checks, unit tests, build
 	@rm -rf target/demo
 	@skills/blood_service/scripts/new_service.sh $(CURDIR)/target/demo test_blood_demo demo
-	@$(MAKE) --no-print-directory -C target/demo check build
+	@$(MAKE) --no-print-directory -C target/demo check build BLOOD_LIB=$(abspath $(BLOOD_LIB))
 
 test-window: ## A window from blood_ui_debug: made, built and used. Needs blood_office with `make mcp` done
 	@rm -rf target/window/greeter target/window/vendor target/window/workspace.blood target/window/package.lock

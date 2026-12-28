@@ -6,6 +6,7 @@ The file: [Makefile](./resources/Makefile).
 
 ```bash
 cp ~/hero/code/blood_skills/skills/blood_makefile/resources/Makefile ~/hero/code/<repo>/Makefile
+cp ~/hero/code/blood_lib/scripts/lib.mk ~/hero/code/<repo>/lib.mk
 cd ~/hero/code/<repo> && make && make -n build test run
 ```
 
@@ -15,10 +16,10 @@ A new service gets it by itself (/skill:blood_service).
 
 | Group | Targets |
 |---|---|
-| Build | `gen` `vendor` `build` `release` `install` |
-| Check and test | `gen-check` `lint` `check` `test` `test-integration` `test-compat` `test-all` |
+| Build | `libs` `gen` `build` `release` `install` |
+| Check and test | `libs-check` `gen-check` `lint` `check` `test` `test-integration` `test-compat` `test-all` |
 | Run | `run` `run-fg` `start` `stop` `restart` `status` `logs` `info` |
-| Repo | `push` |
+| Repo | `libs-pin` `push` |
 
 | You want | Command |
 |---|---|
@@ -26,9 +27,9 @@ A new service gets it by itself (/skill:blood_service).
 | the program, quickly built | `make build` |
 | the program installed and running | `make run` |
 | what must be good before a push | `make check` |
-| new `rpcbin`, `store` and `command_line` | `make vendor`, then `make check` |
+| another branch or commit of the shared libraries | `make build LIB_BRANCH=<name>`, or `LIB_REV=<commit>`: /skill:blood_lib |
 
-`make build`, `test`, `lint`, `release` and `check` run `make gen` first, so `gen/` always belongs to the schemas.
+`make build`, `test`, `lint`, `release` and `check` run `make libs` and `make gen` first, so `lib/` is always what `../blood_lib` has, and `gen/` belongs to the schemas.
 
 ## What differs from Rust
 
@@ -40,7 +41,7 @@ A new service gets it by itself (/skill:blood_service).
 | `build-ui` | none: the screens are happs |
 | tests in `crates/<name>_tests/` | `*_tests.blood` beside the code, `integration_test/run.sh`, `compatibility_test/run.sh` |
 
-`make push` uses `lab repo push`, as everywhere. It commits **everything** in the checkout: look at `git status` first.
+`make push` uses `lab repo push`, as everywhere. It commits **everything** in the checkout: look at `git status` first. It also writes `lib.rev`, and stops when `blood_lib` is not pushed.
 
 ## `repo.mk`: what is special here
 

@@ -3,5 +3,5 @@ Package {
     name: "notes"
     entry: "notes.main"
     caps: [.Fs, .Clock, .Random, .Stdio, .Env, .Net, .Process, .Scheduler]
-    deps: [Dep { name: "rpcbin", source: .Path { path: "../vendor/rpcbin" } }]
+    deps: [Dep { name: "rpcbin", source: .Path { path: "../lib/rpcbin" } }]
 }

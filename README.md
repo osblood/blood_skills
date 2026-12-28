@@ -7,6 +7,7 @@ What an agent has to know to work with the language Blood in Hero.
 | [blood](skills/blood/blood.md) | the language: the copy of what comes with the compiler |
 | [blood_install](skills/blood_install/blood_install.md) | install Blood at our version |
 | [blood_use](skills/blood_use/blood_use.md) | write, check, test and build; what goes wrong |
+| [blood_lib](skills/blood_lib/blood_lib.md) | the shared libraries: use, change and add one, choose a branch or commit, move away from `vendor/` |
 | [blood_oschema](skills/blood_oschema/blood_oschema.md) | make a service from an oschema, and call one |
 | [blood_service](skills/blood_service/blood_service.md) | a whole Hero service that callers cannot tell from a Rust one: template, stored rows, what is missing |
 | [blood_one_binary](skills/blood_one_binary/blood_one_binary.md) | what is in `services/`, what is embedded, `--server`, `--start`, `--stop`. Counterpart of `one_binary` in hero_skills |
@@ -16,6 +17,6 @@ What an agent has to know to work with the language Blood in Hero.
 
 What is the same for Rust and Blood (oschema, intent, hview, hflow, sockets) is only in `hero_skills`.
 
-`make test` compiles and runs the examples, so a skill that is no longer true shows. It needs Blood, a hero_router that runs, and `blood_oschema` beside this repo with its generator built; for the window also `blood_office`, after `make mcp` there.
+`make test` compiles and runs the examples, so a skill that is no longer true shows. It needs Blood, a hero_router that runs, and beside this repo `blood_lib`, and `blood_oschema` with its generator built; for the window also `blood_office`, after `make mcp` there.
 
 Each skill is a folder with `NAME.md` and `NAME.toml`, as in `hero_skills`. `lab skills sync` does not take them from here: use `make install`. It makes links in `~/.claude/skills`, because `lab skills sync` removes folders there that it does not know, and leaves links alone.

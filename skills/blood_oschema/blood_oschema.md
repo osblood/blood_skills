@@ -14,13 +14,12 @@ Build the generator once: `make generator` in `~/hero/code/blood_oschema`. Then,
 
 ```bash
 G=~/hero/code/blood_oschema/target/bin/oschema
-# 1. the library, as a copy: a dependency must lie inside the workspace
-#    (blood_foundry/vendor/update.sh does this, and `check` tells when it is old)
-O=~/hero/code/blood_oschema; at=rpcbin; git -C $O cat-file -e HEAD:lib/rpcbin 2>/dev/null && at=lib/rpcbin
-mkdir -p vendor/rpcbin && git -C $O archive HEAD:$at | tar -x -C vendor/rpcbin
+# 1. workspace.blood and package.blood: see the example. Then the library that is named there
+#    as "lib/rpcbin". In a repo with a Makefile `make libs` does it, see the skill blood_lib
+~/hero/code/blood_lib/scripts/use.sh .
 # 2. the declarations:  <oschemas> <service> <folder> <package>
 $G gen services/notes/oschemas notes notes notes
-# 3. package.blood and workspace.blood: see the example. Then
+# 3. and look
 blood pkg lock && blood --all-errors check
 ```
 

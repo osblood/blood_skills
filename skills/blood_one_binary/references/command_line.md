@@ -26,7 +26,7 @@ Exit codes: `0` good, `1` failed, `2` wrong command, `3` for `--status` when it 
 
 ## In Rust and in Blood
 
-Rust will have the macro `hero_main!`. Blood has a library: **`lib/command_line` in `blood_oschema`**, a copy of which is in `vendor/`. Change it there, never in a repo. `main` is then:
+Rust will have the macro `hero_main!`. Blood has a library: **`lib/command_line` in `blood_lib`** (/skill:blood_lib). Change it there, never in a repo. `main` is then:
 
 ```blood
 pub fn main() -> u8 {

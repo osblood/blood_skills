@@ -33,12 +33,12 @@ State of 28 December 2026. **Look here before you promise something**, and chang
 
 In hero_lib (28 December, not committed) `ServiceInfo` has a new field that must be there: `meta`, between `methods` and `ready`. A router with that code cannot read the INFO of a Blood service, and the reverse.
 
-To do **once, in `rpcbin` of `blood_oschema`**, on the day the new hero_router is installed:
+To do **once, in `rpcbin` of `blood_lib`**, on the day the new hero_router is installed:
 
 1. `proto.blood`: `pub meta: Bin` in `ServiceInfo`, after `methods`. Empty when there is no metadata.
 2. `proto.blood`: `KIND_META = 0x26`, with one byte behind it: 1 is `api`, 2 is `files`.
 3. `server.blood`: answer it before a session is asked, as INFO.
-4. `vendor/update.sh` in every Blood repo, and build again.
+4. Push `blood_lib`, then `make check` and `make push` in every Blood repo.
 
 Look first what is in `hero_lib/crates/rpc/src/proto.rs`: that is the truth.
 

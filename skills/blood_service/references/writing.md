@@ -99,4 +99,4 @@ In the `Handler`, `follow` then calls the generated dispatch in place of `rpcbin
 - `provide` and `scope` in one function can pass `blood check` and fail in `blood build`. Use two functions.
 - A folder with a `package.blood` is a package. No extra files in `gen/`: `oschema check` refuses them.
 - A new package in `package.blood` needs `blood pkg lock`; commit `package.lock`.
-- `blood check` does not see a stale `vendor/`. `make gen-check` does.
+- `blood` itself does not bring in `lib/`: after a change in `blood_lib`, call `make`, not `blood`.

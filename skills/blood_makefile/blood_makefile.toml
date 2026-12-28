@@ -1,6 +1,6 @@
 description = "The standard Makefile of a Hero service in Blood: one identical file with the same target names as the Rust repos (build, test, run, push), calling `blood` in place of lab and cargo, with what is special for a repo in repo.mk. Counterpart of one_binary_makefile in hero_skills."
 technology = ["bash"]
-links = ["blood", "blood_service", "blood_one_binary", "one_binary_makefile"]
+links = ["blood", "blood_lib", "blood_service", "blood_one_binary", "one_binary_makefile"]
 tags = ["build", "testing"]
 
 purposes = [

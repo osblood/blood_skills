@@ -1,0 +1,15 @@
+description = "The shared Blood libraries (rpcbin, store, command_line, ui_debug and others) in the one repo blood_lib: how a repo uses them by the relative path ../blood_lib through lib.mk, chooses a branch or commit, changes or adds a library, and moves away from copies in vendor/. Read it before you touch lib/, vendor/ or a dependency of a Blood repo."
+technology = ["bash"]
+links = ["blood", "blood_use", "blood_makefile", "blood_service"]
+tags = ["build", "git"]
+
+purposes = [
+    "Use a shared Blood library in a repo.",
+    "Know why lib/ is not in git and must not be edited.",
+    "Change rpcbin, store or command_line and test it in a program at once.",
+    "Build with another branch or commit of blood_lib.",
+    "Build exactly what a repo was pushed with.",
+    "Add a new shared library to blood_lib.",
+    "Move a Blood repo from copies in vendor/ to blood_lib.",
+    "Understand errors about members outside the checkout or symbolic links.",
+]

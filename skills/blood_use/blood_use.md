@@ -25,7 +25,7 @@ core/x.blood         core/x_tests.blood
 - **There are no imports.** A name is its namespace and its name: `foundry.Repo.open`.
 - A file says `namespace NAME` at its top. Files of one package may share one.
 - `priv fn` is for the package. `priv fn Type.method` is for its own file only.
-- **A dependency must lie inside the workspace**: `../other_repo` is refused, and Git has no login for our Forge. So copy the package into `vendor/`, with a script that updates and compares it. Example: `blood_foundry/vendor/update.sh`.
+- **A dependency must lie inside the workspace**: `../other_repo` is refused, and Git has no login for our Forge. A link is refused too. Shared packages come from `blood_lib` with `make libs`: /skill:blood_lib.
 - A dependency gets only the capabilities that you give it: `caps: [.Fs, .Clock]`. Anything that leads to C also needs `allow_ffi: true`, and `ffi: Ffi { symbols: [] }` in your own package.
 
 ## What goes wrong
