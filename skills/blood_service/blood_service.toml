@@ -1,0 +1,18 @@
+description = "Make a Hero service in the language Blood that callers cannot tell from a Rust one: the same oschemas, wire, method ids, sessions, stored file and command line. With a template that builds and runs, and what a Blood service cannot do yet."
+technology = ["rpc", "hero_proc", "hero_router"]
+links = ["blood", "blood_use", "blood_install", "blood_oschema", "blood_one_binary", "blood_makefile", "oschema", "oschema_intent", "one_binary"]
+tags = ["core", "build"]
+
+purposes = [
+    "Start a new Hero service in Blood from a template that builds and runs.",
+    "Serve the contract of an existing Rust service from Blood.",
+    "Generate types, methods, client and stored rows from an oschema with `oschema gen`.",
+    "Write the methods and row rules, and know which files are generated.",
+    "Store rows in the same SQLite file as the Rust library.",
+    "Call another Hero service from Blood, with a session of the router.",
+    "Make a live stream in a Blood service.",
+    "Change a schema without losing written code or stored rows.",
+    "Get a Blood service called as JSON-RPC through hero_router.",
+    "Prove that a Blood service and a Rust service give the same answers.",
+    "Know what does not work yet, before promising it.",
+]

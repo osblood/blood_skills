@@ -1,0 +1,194 @@
+/// The standard commands of a Hero program, the same words and exit codes in every service.
+/// This file is the same in every Blood service: change it in the skill `blood_service`.
+///
+/// Exit codes: 0 good, 1 failed, 2 wrong command, 3 for `--status` when it does not run.
+namespace demo
+
+/// What the standard commands must know.
+pub struct About {
+    pub name: str,
+    pub version: str,
+    pub line: str,
+    /// Help lines of the commands that are its own.
+    pub own: str = "",
+}
+
+/// A start or stop that takes longer has failed.
+priv const PATIENCE_MS: u64 = 15_000
+
+priv const STANDARD: str = "
+  --server             run the server here, in the foreground
+  --register           tell hero_proc how to run it, start nothing
+  --start | --stop | --restart
+  --status             does it run? 0 yes, 3 no
+  --logs [-n 200] [-f] the last lines, or follow
+  --delete             stop it and take it out of hero_proc; data and program stay
+  --health             ask the running service
+  --version | --info   who it is
+  --meta               its metadata
+
+--status, --health, --version and --info also take --json"
+
+pub fn say(line: str) needs { std.sys.Stdio } { std.sys.Stdio.write_out("$line\n") ?? () }
+priv fn wail(line: str) needs { std.sys.Stdio } { std.sys.Stdio.eprintln(line) }
+
+pub fn wrong_command(name: str) -> u8 needs { std.sys.Stdio } {
+    wail("$name does not know this command: see $name --help")
+    2
+}
+
+/// Runs a standard command. Nothing when it is not one, or when it is `--server`.
+pub fn standard(a: About, args: Vec<str>) -> Option<u8>
+    needs { std.sys.Process, std.sys.Env, std.sys.Fs, std.sys.Net, std.sys.Stdio, std.tasks.Tasks }
+{
+    if args.len() == 0 || args == ["--help"] || args == ["-h"] {
+        say("${a.name}: ${a.line}\n${a.own}$STANDARD")
+        return .Some(0)
+    }
+    if args[0] == "--logs" { return .Some(logs(a, args)) }
+    let json = args.len() == 2 && args[1] == "--json"
+    let with_json: Vec<str> = ["--status", "--health", "--version", "--info"]
+    let can_json = with_json.contains(args[0])
+    if args[0].starts_with("--") && args.len() > 1 && !(json && can_json) { return .Some(wrong_command(a.name)) }
+    match args[0] {
+        "--server" => .None,
+        "--register" => .Some(register(a)),
+        "--start" => .Some(start(a)),
+        "--stop" => .Some(stop(a)),
+        "--restart" => { let code = stop(a); .Some(if code == 0 { start(a) } else { code }) },
+        "--status" => .Some(status(a, json)),
+        "--delete" => .Some(delete(a)),
+        "--health" => .Some(health(a, json)),
+        "--version" | "--info" => { who(a, json); .Some(0) },
+        "--meta" => { wail("${a.name} has no metadata in it: that is not made for Blood yet"); .Some(1) },
+        _ => if args[0].starts_with("-") { .Some(wrong_command(a.name)) } else { .None },
+    }
+}
+
+/// What hero_proc says, or nothing after its complaint was shown.
+priv fn proc(args: Vec<str>) -> Option<str> needs { std.sys.Process, std.sys.Stdio } {
+    let c = std.sys.command("hero_proc")
+    c.args = args.clone()
+    try { .Some(std.sys.Process.run(c)?.stdout.clone()) } catch {
+        std.sys.Nonzero { output } => { wail(output.stderr.trim()); .None },
+        std.sys.IoError { kind, .. } => { wail("hero_proc: $kind"); .None },
+    }
+}
+
+/// Known to hero_proc, and its state. Nothing: not registered, or hero_proc does not run.
+priv fn state(name: str) -> Option<str> needs { std.sys.Process } {
+    let c = std.sys.command("hero_proc")
+    c.args = ["service", "status", name.clone(), "--format", "json"]
+    try {
+        let out = std.sys.Process.run(c)?.stdout.clone()
+        .Some(std.json.decode<Seen>(out)?.state)
+    } catch { std.sys.Nonzero { .. } => .None, std.sys.IoError { .. } => .None, std.json.Bad { .. } => .None }
+}
+
+@derive(std.Json)
+priv struct Seen { pub state: str }
+
+/// The program file that runs now, so the service runs what you called.
+priv fn register(a: About) -> u8 needs { std.sys.Process, std.sys.Fs, std.sys.Stdio } {
+    let me = std.sys.Fs.resolve("/proc/self/exe") catch { e => { wail("where am I? ${e.kind}"); return 1 } }
+    let told = proc(["-q", "service", "add", a.name.clone(), "--description", a.line.clone(), "--after", "hero_router"]) is .Some(_)
+        && proc(["-q", "service", "add-job", a.name.clone(), a.name.clone(), "--exec", "exec '$me' --server"]) is .Some(_)
+    if told { 0 } else { 1 }
+}
+
+priv fn answers(name: str) -> Option<rpcbin.ServiceInfo> needs { std.sys.Net, std.sys.Env } {
+    try { .Some(rpcbin.info(rpcbin.socket_of(name))?) } catch { rpcbin.Fault { .. } => .None }
+}
+
+/// Registers each time: it changes nothing when it is known, and a program that moved is found.
+priv fn start(a: About) -> u8
+    needs { std.sys.Process, std.sys.Env, std.sys.Fs, std.sys.Net, std.sys.Stdio, std.tasks.Tasks }
+{
+    if register(a) != 0 || proc(["-q", "service", "start", a.name.clone()]) is .None { return 1 }
+    for _ in 0..PATIENCE_MS / 100 {
+        if answers(a.name) is .Some(i) && i.ready { say("${a.name} runs"); return 0 }
+        std.tasks.sleep(std.time.millis(100)) ?? ()
+    }
+    wail("${a.name} does not answer: see ${a.name} --logs")
+    1
+}
+
+/// Good as well when it did not run.
+priv fn stop(a: About) -> u8
+    needs { std.sys.Process, std.sys.Env, std.sys.Net, std.sys.Stdio, std.tasks.Tasks }
+{
+    if state(a.name) is .None && answers(a.name) is .None { say("${a.name} does not run"); return 0 }
+    if proc(["-q", "service", "stop", a.name.clone()]) is .None { return 1 }
+    for _ in 0..PATIENCE_MS / 100 {
+        if answers(a.name) is .None { say("${a.name} is stopped"); return 0 }
+        std.tasks.sleep(std.time.millis(100)) ?? ()
+    }
+    wail("${a.name} still answers")
+    1
+}
+
+priv fn delete(a: About) -> u8
+    needs { std.sys.Process, std.sys.Env, std.sys.Net, std.sys.Stdio, std.tasks.Tasks }
+{
+    if state(a.name) is .None { say("hero_proc does not know ${a.name}"); return 0 }
+    if stop(a) != 0 || proc(["-q", "service", "remove", a.name.clone()]) is .None { return 1 }
+    say("${a.name} is out of hero_proc")
+    0
+}
+
+priv fn status(a: About, json: bool) -> u8 needs { std.sys.Process, std.sys.Stdio } {
+    let s = state(a.name) ?? "not registered"
+    say(if json { "{\"name\":\"${a.name}\",\"state\":\"$s\"}" } else { "${a.name}: $s" })
+    if s == "running" { 0 } else { 3 }
+}
+
+priv fn health(a: About, json: bool) -> u8 needs { std.sys.Net, std.sys.Env, std.sys.Stdio } {
+    let (good, why) = match answers(a.name) {
+        .Some(i) => (i.ready, i.problem.clone()),
+        .None => (false, "it does not answer"),
+    }
+    say(if json { "{\"name\":\"${a.name}\",\"ready\":$good,\"problem\":${std.json.encode(why)}}" }
+        else if good { "${a.name} is well" } else { "${a.name}: $why" })
+    if good { 0 } else { 1 }
+}
+
+/// Follow with `-f` until the caller stops it.
+priv fn logs(a: About, args: Vec<str>) -> u8 needs { std.sys.Process, std.sys.Stdio } {
+    let c = std.sys.command("hero_proc")
+    c.args = ["service", "logs", a.name.clone()]
+    let i: u64 = 1
+    while i < args.len() {
+        if args[i] == "-f" { c.args.push("-f") } else if args[i] == "-n" && i + 1 < args.len() {
+            c.args.push("-n")
+            c.args.push(args[i + 1].clone())
+            i += 1
+        } else { return wrong_command(a.name) }
+        i += 1
+    }
+    c.stdout = .Inherit
+    c.stderr = .Inherit
+    try { let _ = std.sys.Process.run(c)?; 0 } catch {
+        std.sys.Nonzero { .. } => 1,
+        std.sys.IoError { kind, .. } => { wail("hero_proc: $kind"); 1 },
+    }
+}
+
+/// The commit is empty when something was not committed: `stamp.blood` is written by `make`.
+pub fn commit() -> Vec<u8> { std.enc.hex_decode_vec(COMMIT) ?? [] }
+
+priv fn who(a: About, json: bool) needs { std.sys.Stdio } {
+    say(if json { "{\"name\":\"${a.name}\",\"version\":\"${a.version}\",\"commit\":\"$COMMIT\",\"language\":\"blood\"}" }
+        else { "${a.name} ${a.version} ${if COMMIT == "" { "(not committed)" } else { COMMIT }}" })
+}
+
+/// A session at the router, for a command that calls the running service.
+pub fn connect(service: str) -> rpcbin.Peer needs { std.sys.Net, std.sys.Env } fails { rpcbin.Fault } {
+    let opened = provide { rpcbin.Sessions.Remote(rpcbin.router()) } {
+        rpcbin.Sessions.session_open_local(rpcbin.LocalSession { service: service.clone() })?
+    }
+    rpcbin.Peer { service: service.clone(), path: rpcbin.socket_of(service), session: opened.rpc_session.bytes }
+}
+
+pub fn disconnect(peer: rpcbin.Peer) needs { std.sys.Net, std.sys.Env } fails { rpcbin.Fault } {
+    let _ = provide { rpcbin.Sessions.Remote(rpcbin.router()) } { rpcbin.Sessions.session_close(rpcbin.Bin { bytes: peer.session.clone() })? }
+}

@@ -1,0 +1,26 @@
+/// What the command line does before anything runs.
+namespace demo.command_line_tests
+
+priv fn code_of(args: Vec<str>) -> Option<u8>
+    needs { std.sys.Process, std.sys.Env, std.sys.Fs, std.sys.Net, std.sys.Stdio, std.tasks.Tasks }
+{
+    demo.standard(demo.About { name: "test_nobody", version: "1", line: "x" }, args)
+}
+
+test "a wrong command is 2, and what is not running is 3" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        assert code_of([]) == .Some(0)
+        assert code_of(["--nonsense"]) == .Some(2)
+        assert code_of(["--start", "now"]) == .Some(2)
+        assert code_of(["--logs", "-n"]) == .Some(2)
+        assert code_of(["--status"]) == .Some(3)
+        assert code_of(["--health", "--json"]) == .Some(1)
+    }
+}
+
+test "the server and own commands are left to main" {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        assert code_of(["--server"]) == .None
+        assert code_of(["list"]) == .None
+    }
+}

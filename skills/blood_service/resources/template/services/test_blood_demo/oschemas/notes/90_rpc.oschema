@@ -1,0 +1,8 @@
+# test_blood_demo.notes — own methods
+
+service NotesService {
+  version:     "0.1.0"
+  description: "Notes — short texts, and which of them are pinned."
+
+  note_pin(note_sid: str) -> Note # sets pinned=true; -32002 if missing
+}

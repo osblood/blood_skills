@@ -30,13 +30,19 @@ pub fn main() -> u8 {
         defer rpcbin.Bus.close(move bus)
         let all: std.sync.Mutex<Vec<notes.notes.Note>> = std.sync.Mutex.new([])
         defer { let _ = std.sync.Mutex.into_inner(move all) }
-        serve(server, all, bus)
+        provide { std.sys.Signals.Live } {
+            // Before the first task: see blood_use.
+            let watch = rpcbin.stop_signals() catch { e => { std.sys.Stdio.eprintln("signals: ${e.kind}"); return 1 } }
+            let code = serve(server, all, bus, watch)
+            std.sys.Signals.close(move watch) ?? ()
+            code
+        }
     }
 }
 
 /// Apart from `main`: a layer takes a lock only as a `view` parameter, not as a local.
-priv fn serve(server: rpcbin.Server, all: view std.sync.Mutex<Vec<notes.notes.Note>>, bus: rpcbin.Bus) -> u8
-    needs { std.sys.Net, std.sys.Fs, std.sys.Clock, std.sys.Poll, std.sys.Stdio, std.sys.Process, std.tasks.Tasks }
+priv fn serve(server: rpcbin.Server, all: view std.sync.Mutex<Vec<notes.notes.Note>>, bus: rpcbin.Bus, watch: std.sys.SignalWatcher) -> u8
+    needs { std.sys.Net, std.sys.Fs, std.sys.Clock, std.sys.Poll, std.sys.Stdio, std.sys.Signals, std.tasks.Tasks }
 {
-    provide { App(all) } { rpcbin.serve_until_told(server, bus) }
+    provide { App(all) } { rpcbin.serve_until_told(server, bus, watch) }
 }

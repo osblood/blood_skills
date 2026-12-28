@@ -1,5 +1,5 @@
 description = "Write, check, test and build Blood in the Hero repos: the commands, how a repo is laid out, and the mistakes that cost us time."
-links = ["blood_install", "blood_oschema", "blood_foundry"]
+links = ["blood", "blood_install", "blood_oschema", "blood_foundry"]
 tags = ["build", "testing", "tool"]
 purposes = [
  "Check, lint, test and build a Blood package.",

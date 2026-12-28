@@ -1,6 +1,6 @@
 # Use Blood
 
-**Read Blood's own skill first: `~/.local/blood/share/skill/SKILL.md`.** It comes with the compiler, so it fits the version. This one holds only what we learned on top of it. Not installed? /skill:blood_install.
+**Read Blood's own skill first: /skill:blood**, a copy of what comes with the compiler (`~/.local/blood/share/skill/SKILL.md`). This one holds only what we learned on top of it. Not installed? /skill:blood_install.
 
 ## Commands
 

@@ -1,0 +1,7 @@
+# test_blood_demo.notes — a note
+
+# A short text to keep. [rootobject]
+Note = {
+  text:   str @nonblank @index
+  pinned: bool @index          # set by note_pin
+}

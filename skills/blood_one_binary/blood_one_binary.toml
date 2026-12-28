@@ -1,0 +1,17 @@
+description = "The one-binary model for a Hero service in Blood: what stands in services/<name>/, what is embedded in the program, the standard commands it must have (--server, --start, --stop, ...), and what of it works in Blood today. Counterpart of one_binary in hero_skills."
+technology = ["rpc", "toml", "hero_proc"]
+links = ["blood", "blood_service", "blood_makefile", "one_binary"]
+tags = ["core", "build"]
+
+purposes = [
+    "Decide where a schema, screen or flow of a Blood service goes.",
+    "Know what is embedded in a program, and what never is.",
+    "Give a Blood program the standard commands: --server, --start, --stop, --status, --logs, --delete.",
+    "Know the exit codes that lab, hero_proc and people count on.",
+    "Merge a separate server and client program of a Blood repo into one.",
+    "Add commands of its own to a service.",
+    "Put the commit in a program only when all is committed.",
+    "Embed the metadata in a Blood program, which cannot read a file while it compiles.",
+    "See which parts of the model work in Blood, in Rust, or nowhere yet.",
+    "Check a Blood repo for what the one-binary model made outdated.",
+]

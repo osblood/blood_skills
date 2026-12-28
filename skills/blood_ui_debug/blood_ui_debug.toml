@@ -1,0 +1,18 @@
+description = "See and use the window of a program written in Blood with its `ui` toolkit, as you would a web page: screenshots, elements as text, clicks, keys and layout checks through the MCP server `blood_ui`, without a screen. Also how to make a program testable."
+links = ["blood", "blood_use", "blood_install", "hero_proc_cmd", "hero_navigator_debug", "hero_browser"]
+tags = ["ui", "testing", "tool", "agent"]
+purposes = [
+    "Take a screenshot of a native Blood window, or a sharp close-up of one part.",
+    "Read what is on screen as text: roles, labels, values, states and places.",
+    "Click, hover, drag, scroll, type and press keys in a Blood window.",
+    "Find out why a Blood window looks wrong or does not react.",
+    "Check a layout for overlaps, cut text, low contrast and targets too small, at several sizes.",
+    "See a change in a Blood user interface work before you say it is done.",
+    "Give the `blood_ui` tools to Claude Code.",
+    "Start a new Blood window program that agents can test, in a repo of its own.",
+    "Make an existing Blood window program testable with `--debug`.",
+    "Test a program that paints by itself, or has its own event loop.",
+    "Build a Blood window on a Linux machine without the UI libraries in the system.",
+    "Write a test script of a window that runs without Claude.",
+    "Read the log of a window program that ended or crashed.",
+]

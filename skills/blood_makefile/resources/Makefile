@@ -1,0 +1,107 @@
+# Standard Makefile for a Hero service in Blood, version 1. `make` shows what it can do.
+#
+# This file is THE SAME in every Blood repo: do not change it here. What is special for this repo
+# goes in repo.mk. Source: skill blood_makefile, blood_skills. The targets have the names of the
+# Hero one (skill one_binary_makefile); that one builds with lab and cargo, which cannot build Blood.
+
+.DEFAULT_GOAL := help
+-include repo.mk
+
+# --- what this repo is (repo.mk may set these) -------------------------------
+# NAME: the service. PKG: its Blood package. DIR: the folder of that package.
+NAME     ?= $(notdir $(patsubst %/,%,$(firstword $(wildcard services/*/))))
+DIR      ?= server
+PKG      ?= $(shell sed -n 's/^ *name: "\([^"]*\)".*/\1/p' $(DIR)/package.blood | head -1)
+SCHEMAS  ?= services/$(NAME)/oschemas
+INTEGRATION_CMD ?= $(if $(wildcard integration_test/run.sh),integration_test/run.sh,echo "$(NAME) has no integration_test/run.sh")
+COMPAT_CMD      ?= $(if $(wildcard compatibility_test/run.sh),compatibility_test/run.sh,echo "$(NAME) has no compatibility_test/run.sh")
+
+# --- what the caller may choose ----------------------------------------------
+FILTER ?=
+LINES  ?= 100
+M      ?=
+
+BLOOD   ?= $(or $(shell command -v blood),$(HOME)/.local/blood/blood)
+export PATH := $(dir $(BLOOD)):$(PATH)
+BIN     := $(or $(PATH_BIN),$(HOME)/hero/bin)
+OSCHEMA_REPO ?= $(HOME)/hero/code/blood_oschema
+OSCHEMA := $(OSCHEMA_REPO)/target/bin/oschema
+# The commit goes in only when all is committed: another name would be a lie.
+COMMIT  := $(shell [ -z "$$(git status --porcelain 2>/dev/null)" ] && git rev-parse HEAD 2>/dev/null)
+
+.PHONY: help gen gen-check stamp vendor build release install lint check test test-integration \
+        test-compat test-all run run-fg start stop restart status logs info push
+
+help: ## Show this list
+	@echo "$(NAME): $$(sed -n 's/^description *= *"\(.*\)"/\1/p' hero_repo.toml 2>/dev/null | head -1)"
+	@awk 'BEGIN {FS = ":.*## "} \
+	  /^##@ / {printf "\n%s\n", substr($$0, 5)} \
+	  /^[a-z][a-z0-9-]*:.*## / {printf "  make %-17s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@echo ""
+	@echo "Options: FILTER=<test>  LINES=<n>  M='<message>'"
+
+##@ Build
+gen: stamp ## Write gen/ from the oschemas; says what you have to add
+	@$(MAKE) --no-print-directory -C $(OSCHEMA_REPO) generator >/dev/null
+	@$(OSCHEMA) gen $(SCHEMAS) $(NAME) $(DIR) $(PKG)
+
+stamp:
+	@mkdir -p target
+	@printf '/// Written by make: empty when something was not committed.\nnamespace $(PKG)\n\npub const COMMIT: str = "$(COMMIT)"\n' > target/stamp.new
+	@cmp -s target/stamp.new $(DIR)/stamp.blood || cp target/stamp.new $(DIR)/stamp.blood
+
+vendor: ## Take rpcbin and store again from blood_oschema
+	vendor/update.sh
+
+build: gen ## The one binary, for debug: builds fast
+	@blood build --dev $(PKG).main -o target/$(NAME)
+
+release: gen ## The one binary, optimized
+	@blood build $(PKG).main -o target/$(NAME)
+
+install: release ## Build and put it in ~/hero/bin
+	@install -D target/$(NAME) $(BIN)/$(NAME)
+
+##@ Check and test
+gen-check: ## Fails when gen/ or vendor/ is not what it was made from
+	@$(OSCHEMA) check $(SCHEMAS) $(NAME) $(DIR) $(PKG)
+	@vendor/update.sh check
+
+lint: gen ## What the linter says of our own code
+	@out=$$(blood lint 2>&1 | grep -E "lint\[" | grep -vE "^(vendor/|.*/gen/)" || true); [ -z "$$out" ] || { echo "$$out"; exit 1; }
+
+check: gen gen-check lint test ## What must be good before a push
+	@blood check
+
+test: gen ## Unit tests: they need no running service
+	@blood test $(if $(FILTER),-k "$(FILTER)")
+
+test-integration: ## Against the service that runs here (first: make run)
+	@$(INTEGRATION_CMD)
+
+test-compat: ## Blood and Rust: the same answers
+	@$(COMPAT_CMD)
+
+test-all: check test-integration test-compat ## All of them
+
+##@ Run
+run: install ## Build, install and restart it
+	@$(BIN)/$(NAME) --restart
+
+run-fg: ## Run the installed binary here, in the foreground (first: make stop)
+	@$(BIN)/$(NAME) --server
+
+start: ## Start it, through hero_proc
+stop: ## Stop it
+restart: ## Stop and start it
+status: ## Does it run?
+info: ## What the installed binary says it is
+start stop restart status info:
+	@$(BIN)/$(NAME) --$@
+
+logs: ## The last LINES lines
+	@$(BIN)/$(NAME) --logs -n $(LINES)
+
+##@ Repo
+push: ## Commit all and push this branch: make push M='why'
+	$(if $(M),lab repo push -m "$(M)" --no-dependents,$(error say why: make push M='...'))

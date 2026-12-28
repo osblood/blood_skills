@@ -4,13 +4,18 @@ What an agent has to know to work with the language Blood in Hero.
 
 | Skill | For |
 |---|---|
+| [blood](skills/blood/blood.md) | the language: the copy of what comes with the compiler |
 | [blood_install](skills/blood_install/blood_install.md) | install Blood at our version |
 | [blood_use](skills/blood_use/blood_use.md) | write, check, test and build; what goes wrong |
 | [blood_oschema](skills/blood_oschema/blood_oschema.md) | make a service from an oschema, and call one |
+| [blood_service](skills/blood_service/blood_service.md) | a whole Hero service that callers cannot tell from a Rust one: template, stored rows, what is missing |
+| [blood_one_binary](skills/blood_one_binary/blood_one_binary.md) | what is in `services/`, what is embedded, `--server`, `--start`, `--stop`. Counterpart of `one_binary` in hero_skills |
+| [blood_makefile](skills/blood_makefile/blood_makefile.md) | the standard Makefile. Counterpart of `one_binary_makefile` |
+| [blood_ui_debug](skills/blood_ui_debug/blood_ui_debug.md) | see and use a Blood window as you would a web page, and make a program testable |
 | [blood_foundry](skills/blood_foundry/blood_foundry.md) | run and use the Foundry server in Blood |
 
-The language itself is in the skill that comes with the compiler: `~/.local/blood/share/skill/SKILL.md`.
+What is the same for Rust and Blood (oschema, intent, hview, hflow, sockets) is only in `hero_skills`.
 
-`make test` compiles and runs the examples, so a skill that is no longer true shows. It needs Blood, a hero_router that runs, and `blood_oschema` beside this repo with its generator built.
+`make test` compiles and runs the examples, so a skill that is no longer true shows. It needs Blood, a hero_router that runs, and `blood_oschema` beside this repo with its generator built; for the window also `blood_office`, after `make mcp` there.
 
-Each skill is a folder with `NAME.md` and `NAME.toml`, as in `hero_skills`. `lab skills sync` does not take them from here yet: read them from this repo.
+Each skill is a folder with `NAME.md` and `NAME.toml`, as in `hero_skills`. `lab skills sync` does not take them from here: use `make install`. It makes links in `~/.claude/skills`, because `lab skills sync` removes folders there that it does not know, and leaves links alone.

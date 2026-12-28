@@ -1,0 +1,111 @@
+/// The wiring of the service: which layer does which domain, where the rows are, and the
+/// commands that are its own. The standard commands are in `command_line.blood`.
+namespace demo
+
+pub const NAME: str = "test_blood_demo"
+pub const VERSION: str = "0.1.0"
+priv const ABOUT: str = "Keep short notes"
+
+priv const OWN: str = "
+  list                 the notes
+  add TEXT             a new note
+  pin SID              pin a note
+  delete SID           throw a note away
+"
+
+/// What runs for each call. A call that writes is one transaction: all of it, or nothing.
+priv layer App(methods: Vec<rpcbin.Method>): rpcbin.Handler needs { sql.Db, store.Place, std.sys.Clock } {
+    fn run(index: u64, who: rpcbin.SessionInfo, params: Vec<u8>) -> Vec<u8> fails { rpcbin.Fault, rpcbin.Malformed } {
+        if methods[index].reads { return answer(index, who, params)? }
+        try { sql.tx_write() { tx => provide { sql.InTx(tx.id()) } { answer(index, who, params)? } }? } catch {
+            rpcbin.Fault { status, code, text, data } => fail rpcbin.Fault { status, code, text, data },
+            rpcbin.Malformed { what } => fail rpcbin.Malformed { what },
+            e => fail store.broken(e),
+        }
+    }
+    fn follow(index: u64, who: rpcbin.SessionInfo, query: rpcbin.Query) -> rpcbin.Follow fails { rpcbin.Fault, rpcbin.Malformed } { rpcbin.no_stream()? }
+}
+
+/// Every domain with the layer that does its work: `Rows.Stored` is made by `oschema`, `Api.Live` is ours.
+priv fn answer(index: u64, who: rpcbin.SessionInfo, params: Vec<u8>) -> Vec<u8> needs { sql.Db, store.Place, std.sys.Clock } fails { rpcbin.Fault, rpcbin.Malformed } {
+    provide { rpcbin.Caller.Is(who) } {
+        provide { demo.notes.NotesRows.Stored, demo.notes.NotesApi.Live } { rpc_dispatch(index, who, params)? }
+    }
+}
+
+priv fn listen(server: rpcbin.Server, watch: std.sys.SignalWatcher) -> u8
+    needs { sql.Db, store.Place, std.sys.Net, std.sys.Fs, std.sys.Clock, std.sys.Poll, std.sys.Stdio, std.sys.Signals, std.tasks.Tasks }
+{
+    let bus = rpcbin.Bus.new()
+    defer rpcbin.Bus.close(move bus)
+    provide { App(server.methods) } { rpcbin.serve_until_told(server, bus, watch) }
+}
+
+/// The server, with the task that brings its rows to the disk.
+priv fn run(server: rpcbin.Server) -> u8
+    needs { sql.Db, sql.sqlite.Sqlite, store.Place, std.sys.Net, std.sys.Fs, std.sys.Clock, std.sys.Poll, std.sys.Stdio, std.sys.Signals, std.tasks.Tasks }
+    fails { std.sys.IoError }
+{
+    let watch = rpcbin.stop_signals()?
+    let code: u8 = scope {
+        let disk = fork { store.keep_on_disk() }
+        let code = listen(server, watch)
+        std.tasks.Task.cancel(move disk)
+        code
+    }
+    std.sys.Signals.close(move watch) ?? ()
+    code
+}
+
+/// `--server`: opens the rows and serves until it is told to stop.
+priv fn serve() -> u8
+    needs { std.sys.Signals, std.sys.Env, std.sys.Net, std.sys.Fs, std.sys.Clock, std.sys.Poll, std.sys.Stdio, std.tasks.Tasks }
+{
+    let folder = "${std.sys.Env.var("PATH_VAR") ?? "${std.sys.Env.var("HOME") ?? ""}/hero/var"}/$NAME"
+    let file = "$folder/$NAME.sqlite"
+    let server = rpcbin.Server { path: rpcbin.socket_of(NAME), router: rpcbin.router(), service: NAME, version: VERSION, commit: commit(), methods: rpc_methods(NAME) }
+    try {
+        std.sys.Fs.make_dir_all(folder)?
+        provide { sql.sqlite.Open(file, readers: 4), store.Place.Is(NAME, 0) } {
+            store.make_tables()?
+            demo.notes.open_rows()?
+            run(server)?
+        }
+    } catch {
+        rpcbin.Fault { text, .. } => { std.sys.Stdio.eprintln("$file: $text"); 1 },
+        std.sys.IoError { kind, .. } => { std.sys.Stdio.eprintln("$NAME: $kind"); 1 },
+        e => { std.sys.Stdio.eprintln("$file: $e"); 1 },
+    }
+}
+
+/// The commands of this service. They call the running server, and never open its rows. False: no such command.
+priv fn own(args: Vec<str>) -> bool needs { demo.notes.NotesRows, demo.notes.NotesApi, std.sys.Stdio } fails { rpcbin.Fault } {
+    if args == ["list"] {
+        for n in demo.notes.NotesRows.note_list_full()? { say("${n.sid ?? ""}  ${if n.pinned { "* " } else { "" }}${n.text}") }
+    } else if args.len() == 2 && args[0] == "add" {
+        say(demo.notes.NotesRows.note_set(demo.notes.Note { text: args[1].clone() })?)
+    } else if args.len() == 2 && args[0] == "pin" {
+        say(demo.notes.NotesApi.note_pin(args[1])?.text)
+    } else if args.len() == 2 && args[0] == "delete" {
+        say("${demo.notes.NotesRows.note_delete(args[1])?}")
+    } else { return false }
+    true
+}
+
+priv fn call(args: Vec<str>) -> u8 needs { std.sys.Net, std.sys.Env, std.sys.Stdio } {
+    try {
+        let peer = connect(NAME)?
+        defer { disconnect(peer) ?? () }
+        let known = provide { demo.notes.NotesRows.Remote(peer), demo.notes.NotesApi.Remote(peer) } { own(args)? }
+        if known { 0 } else { wrong_command(NAME) }
+    } catch { rpcbin.Fault { text, .. } => { std.sys.Stdio.eprintln(text); 1 } }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let args = std.os.args()
+        // First the standard commands: none of them opens the rows or makes a file.
+        if standard(About { name: NAME, version: VERSION, line: ABOUT, own: OWN }, args) is .Some(code) { return code }
+        if args == ["--server"] { provide { std.sys.Signals.Live } { serve() } } else { call(args) }
+    }
+}

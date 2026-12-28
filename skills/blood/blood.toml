@@ -1,0 +1,14 @@
+description = "Write, test and ship Blood code, or work on the Blood compiler. Use when a task touches `.blood` files, a `package.blood` or `workspace.blood`, a Blood store directory, `@derive`, or a Blood diagnostic that needs decoding."
+links = ["blood_use", "blood_install", "blood_service", "blood_one_binary", "blood_makefile"]
+tags = ["core", "build"]
+
+purposes = [
+    "Write Blood that compiles the first time: what to write, and what not.",
+    "Look up the everyday signatures of `std`.",
+    "Find the Blood package that does it already, before writing it by hand.",
+    "Set up a package or workspace, with its capabilities and grants.",
+    "Know who owns a value: borrow, `mut`, `move`, linear types.",
+    "Use `needs`, `fails` and `provide`.",
+    "Understand an error of the compiler.",
+    "Know the commands of `blood`: check, test, lint, build, run, map, show, guide.",
+]

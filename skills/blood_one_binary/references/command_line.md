@@ -1,0 +1,52 @@
+# The Command Line
+
+The words and exit codes are those of every Hero program, so people and `lab` need to know only one set.
+
+| Command | Does |
+|---|---|
+| none, `--help` | the help |
+| `--server` | runs the server in the foreground. Only hero_proc and `make run-fg` use it |
+| `--register` | tells hero_proc how to run it, starts nothing |
+| `--start` | registers, starts, and waits until it answers |
+| `--stop` | stops, and waits until it is gone. Good as well when it did not run |
+| `--restart` | both, so a new program file is used |
+| `--status` | does it run |
+| `--logs [-n 200] [-f]` | the last lines, or follow |
+| `--delete` | stops it and takes it out of hero_proc. Data and program stay |
+| `--health` | asks the running service |
+| `--version`, `--info` | name, version, commit |
+| `--meta` | the metadata. In Blood it says that there is none, and gives 1 |
+
+`--status`, `--health`, `--version` and `--info` take `--json`.
+
+Exit codes: `0` good, `1` failed, `2` wrong command, `3` for `--status` when it does not run.
+
+## In Rust and in Blood
+
+Rust will have the macro `hero_main!`. Blood has a file: `server/command_line.blood`, **the same in every service**. Change it in the template of /skill:blood_service, not in a repo. `main` is then:
+
+```blood
+pub fn main() -> u8 {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let args = std.os.args()
+        // First the standard commands: none of them opens the rows or makes a file.
+        if standard(About { name: NAME, version: VERSION, line: ABOUT, own: OWN }, args) is .Some(code) { return code }
+        if args == ["--server"] { provide { std.sys.Signals.Live } { serve() } } else { call(args) }
+    }
+}
+```
+
+`std.os.args()[0]` is the first argument, not the name of the program.
+
+## Your own commands
+
+A command of the service is a word, a standard one starts with `--`. Write it in `own` in `main.blood`, with a line in `OWN` for the help. It calls the running server over `rpc_bin.sock`, with a session of the router. It does not open the rows.
+
+## How it talks to hero_proc
+
+Through the program `hero_proc`: `service add`, `service add-job`, `start`, `stop`, `remove`. The job is `exec '<path of this program>' --server`, and the path is read from `/proc/self/exe`. So `~/hero/bin/x --start` runs `~/hero/bin/x`.
+
+Rust will do this with one call on `rpc_bin.sock` of hero_proc, `service_quick_submit`. Blood can do that too when the contract of hero_proc is generated for it; the words stay the same.
+
+- hero_proc restarts it after a failure, not after a clean stop.
+- Do not write pid files, `screen` or `nohup` scripts.

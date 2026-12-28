@@ -1,0 +1,31 @@
+# hero_repo.toml — test_blood_demo
+
+name        = "test_blood_demo"
+display     = "Blood Demo"
+description = "Keep short notes: the example service of blood_skills."
+status      = "construction"
+forge_org   = "blood_code"
+forge_repo  = "test_blood_demo"
+forge_repo_branch = "development"
+
+[[services]]
+name = "test_blood_demo"
+# The code is in server/. hero_router looks for the schemas here, in `oschema`, a link to `oschemas`.
+path = "services/test_blood_demo"
+display = "Blood Demo"
+description = "Keep short notes."
+version = "0.1.0"
+status = "construction"
+prefix = ""
+purpose = ["rpc"]
+implementation = "other"
+# It has one socket, rpc_bin.sock, and that is not declared: hero_router would take another name than
+# `rpc` as another service. Without one it takes the name of the repo.
+sockets = []
+dioxuswidgets = []
+dependencies = []
+
+[[services.binaries]]
+name = "test_blood_demo"
+server_args = ["--server"]
+description = "The server (--server) and the command line."

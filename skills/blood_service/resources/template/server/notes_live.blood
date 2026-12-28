@@ -1,0 +1,10 @@
+/// The methods of `notes`. This file is yours: `oschema` never opens it again.
+namespace demo.notes
+
+pub layer NotesApi.Live: NotesApi needs { sql.Db, store.Place, std.sys.Clock } {
+    fn note_pin(note_sid: str) -> Note fails { rpcbin.Fault } {
+        let n = store.get<Note>(note_sid)?
+        n.pinned = true
+        store.put(n)?
+    }
+}

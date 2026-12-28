@@ -1,0 +1,17 @@
+O:
+format      = "hero.service/1"
+name        = "test_blood_demo"
+title       = "Blood Demo"
+line        = "Keep short notes"
+description = "The example service of blood_skills: notes, stored, with one method of its own."
+status      = "construction"
+tags        = []
+
+[[programs]]
+name = "test_blood_demo"
+kind = "daemon"
+dir  = "server"
+line = "The server (--server) and the command line."
+
+[run]
+args = ["--server"]

@@ -4,7 +4,9 @@ You write the schema and the methods. `oschema` makes the types and the declarat
 
 **A whole service that works is in [examples/notes](./examples/notes/notes/main.blood).** `make test` in `blood_skills` builds it by these steps and calls it. A large one is `blood_foundry/server`.
 
-It speaks **binary RPC only** (`rpc_bin.sock`). A client that sends JSON cannot use it.
+This is the smallest one, with its data in memory. For a real service, with stored rows, the standard commands and a repo around it, start from the template in /skill:blood_service.
+
+It speaks **binary RPC only** (`rpc_bin.sock`). hero_router turns JSON calls into it.
 
 ## Steps
 
@@ -13,7 +15,9 @@ Build the generator once: `make generator` in `~/hero/code/blood_oschema`. Then,
 ```bash
 G=~/hero/code/blood_oschema/target/bin/oschema
 # 1. the library, as a copy: a dependency must lie inside the workspace
-mkdir -p vendor && git -C ~/hero/code/blood_oschema archive HEAD rpcbin | tar -x -C vendor
+#    (blood_foundry/vendor/update.sh does this, and `check` tells when it is old)
+O=~/hero/code/blood_oschema; at=rpcbin; git -C $O cat-file -e HEAD:lib/rpcbin 2>/dev/null && at=lib/rpcbin
+mkdir -p vendor/rpcbin && git -C $O archive HEAD:$at | tar -x -C vendor/rpcbin
 # 2. the declarations:  <oschemas> <service> <folder> <package>
 $G gen services/notes/oschemas notes notes notes
 # 3. package.blood and workspace.blood: see the example. Then
@@ -51,17 +55,11 @@ pub layer NotesApi.Memory(all: std.sync.Mutex<Vec<Note>>): NotesApi needs { rpcb
 
 ## Start and stop
 
-`rpcbin.serve_until_told(server, bus)` listens until SIGTERM and removes its socket. If you `fork` work of your own beside it, open `std.sys.Signals` first: see /skill:blood_use.
+`rpcbin.serve_until_told(server, bus, watch)` listens until SIGTERM and removes its socket. `watch` comes from `rpcbin.stop_signals()`: call that before the first `fork`, see /skill:blood_use.
 
 The socket is `rpcbin.socket_of(NAME)`: `~/hero/var/sockets/local/NAME/rpc_bin.sock`. Do not use another place. Beside a Rust service, take another name.
 
-Under hero_proc (the targets `start` and `stop` of `blood_foundry/Makefile` do this):
-
-```bash
-hero_proc service add NAME --after hero_router
-hero_proc service add-job NAME NAME --exec "exec $HOME/hero/bin/NAME"
-hero_proc service start NAME
-```
+Under hero_proc the program registers and starts itself, with `NAME --start`: see /skill:blood_one_binary.
 
 ## Call a service
 

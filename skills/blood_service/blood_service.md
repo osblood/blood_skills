@@ -1,0 +1,81 @@
+# A Hero Service in Blood
+
+**A caller cannot tell a Blood service from a Rust one.** It has the same oschemas, the same bytes on the socket, the same method ids and the same stored file. You write the methods; the rest is generated or shared.
+
+Blood is pre-alpha, and all of this is research: no Hero runs on it.
+
+| You want to | Read |
+|---|---|
+| write Blood | /skill:blood, and what we learned in /skill:blood_use |
+| know what goes in `services/` and in the program, and the command line | /skill:blood_one_binary |
+| build, test and run with `make` | /skill:blood_makefile |
+| write the methods, store rows, call others, stream | [Writing the Service](./references/writing.md) |
+| know what a caller can count on, and what is missing | [Compatible with Hero](./references/compatible.md) |
+| see the smallest service, in one file | /skill:blood_oschema |
+| write the schema | the Hero skills /skill:oschema and /skill:oschema_intent |
+
+## Start
+
+```bash
+S=~/hero/code/blood_skills/skills/blood_service
+$S/scripts/new_service.sh ~/hero/code/blood_notes blood_notes notes   # folder, service, Blood package
+cd ~/hero/code/blood_notes
+make build          # generates, then compiles
+make run            # installs it and starts it under hero_proc
+blood_notes add "hello" && blood_notes list
+make test-integration
+```
+
+This is a whole service: one stored type, one method of its own, all standard commands. Files that are in the folder already are kept. Then replace the schema in `services/<name>/oschemas/` by yours, and let `make gen` say what to add.
+
+It needs Blood 0.0.25 (/skill:blood_install), the checkout `blood_oschema`, and hero_proc and hero_router running.
+
+## The repo
+
+```text
+<repo>/
+├── hero_repo.toml, workspace.blood, package.lock, Makefile
+├── services/<name>/           what goes in the program: see blood_one_binary
+│   ├── service.otoml
+│   ├── oschemas/<domain>/     the contract
+│   └── oschema -> oschemas    a link: hero_router looks there today
+├── server/                    the one Blood package with a `main`
+│   ├── main.blood             yours: the wiring, and its own commands
+│   ├── command_line.blood     the standard commands, the same in every service
+│   ├── <domain>_live.blood    yours: the methods
+│   ├── <domain>_rules.blood   yours: what a row must obey
+│   ├── gen/                   made by `oschema`, not in Git
+│   └── stamp.blood            made by make: the commit, not in Git
+├── vendor/{rpcbin,store}      copies from blood_oschema, made by vendor/update.sh
+└── integration_test/run.sh
+```
+
+## Rules
+
+1. **The contract comes first.** For a service that exists in Rust, copy its `services/<name>/` and change nothing in it. The Rust repo stays the source.
+2. **One program.** Server and command line are the same file; there is no `_server` or `_client` beside it.
+3. **Never edit `gen/`, `vendor/` or `command_line.blood`.** Change the schema, `blood_oschema`, or this template.
+4. **Only `rpc_bin.sock`.** No HTTP and no JSON in the service: hero_router does that.
+5. **Another name, another service.** The name is part of each method id. A Blood service beside a running Rust one has its own name, its own data folder, and is called by that name.
+6. **If two services would have the same line, it belongs in `blood_oschema`.**
+7. **Write the version of Blood in `workspace.blood`,** and move to a new one on purpose.
+8. **Never open the file of a running Rust service.** Test on a copy, with a service that has `test_` in its name.
+
+## An existing Rust service in Blood
+
+1. Copy the contract: `rsync -a --delete ~/hero/code/<rust_repo>/services/<name>/ services/<name>/`, and commit that by itself.
+2. `target/bin/oschema ids services/<name>/oschemas <name>` in `blood_oschema` gives each method id. They must be those of Rust.
+3. `make gen`, then write the methods. What is not written answers *not made yet*, so you can go domain by domain.
+4. Let one list of calls run against both, and compare the answers line by line. See `blood_oschema/compatibility_test`.
+5. For stored rows: let Rust open a file that Blood wrote, and the reverse.
+
+Examples to read: `blood_oschema/planner` (13 domains, stored), `blood_foundry/server` (own storage), `blood_office/ui` (a window and a service in one program). Live streams: see [Writing the Service](./references/writing.md).
+
+## Check your work
+
+- [ ] `make check` and `make test-integration` are good
+- [ ] a wrong command gives exit code 2, and `--status` of a stopped service 3
+- [ ] a stopped service leaves no `rpc_bin.sock`
+- [ ] a call as JSON through hero_router gives the same answer
+- [ ] with a Rust twin: the same method ids and the same answers
+- [ ] the test service and its data are gone: `<name> --delete`, then its folder in `~/hero/var`

@@ -1,0 +1,11 @@
+/// The one program of the service: its server and its command line.
+Package {
+    name: "demo"
+    entry: "demo.main"
+    deps: [
+        Dep { name: "rpcbin" },
+        Dep { name: "store", caps: [.Clock, .Fs, .Stdio] },
+        Dep { name: "sql", source: .Blood, caps: [.Clock] },
+        Dep { name: "sql.sqlite", source: .Blood, caps: [.Clock, .Fs, .Stdio] },
+    ]
+}
