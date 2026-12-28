@@ -1,5 +1,5 @@
 /// The wiring of the service: which layer does which domain, where the rows are, and the
-/// commands that are its own. The standard commands are in `command_line.blood`.
+/// commands that are its own. The standard commands are in the library `command_line`.
 namespace demo
 
 pub const NAME: str = "test_blood_demo"
@@ -12,6 +12,9 @@ priv const OWN: str = "
   pin SID              pin a note
   delete SID           throw a note away
 "
+
+/// `COMMIT` is in `stamp.blood`, which `make` writes.
+priv fn about() -> command_line.About { command_line.About { name: NAME, version: VERSION, line: ABOUT, commit: COMMIT, own: OWN } }
 
 /// What runs for each call. A call that writes is one transaction: all of it, or nothing.
 priv layer App(methods: Vec<rpcbin.Method>): rpcbin.Handler needs { sql.Db, store.Place, std.sys.Clock } {
@@ -63,7 +66,7 @@ priv fn serve() -> u8
 {
     let folder = "${std.sys.Env.var("PATH_VAR") ?? "${std.sys.Env.var("HOME") ?? ""}/hero/var"}/$NAME"
     let file = "$folder/$NAME.sqlite"
-    let server = rpcbin.Server { path: rpcbin.socket_of(NAME), router: rpcbin.router(), service: NAME, version: VERSION, commit: commit(), methods: rpc_methods(NAME) }
+    let server = rpcbin.Server { path: rpcbin.socket_of(NAME), router: rpcbin.router(), service: NAME, version: VERSION, commit: about().commit_bytes(), methods: rpc_methods(NAME) }
     try {
         std.sys.Fs.make_dir_all(folder)?
         provide { sql.sqlite.Open(file, readers: 4), store.Place.Is(NAME, 0) } {
@@ -81,23 +84,23 @@ priv fn serve() -> u8
 /// The commands of this service. They call the running server, and never open its rows. False: no such command.
 priv fn own(args: Vec<str>) -> bool needs { demo.notes.NotesRows, demo.notes.NotesApi, std.sys.Stdio } fails { rpcbin.Fault } {
     if args == ["list"] {
-        for n in demo.notes.NotesRows.note_list_full()? { say("${n.sid ?? ""}  ${if n.pinned { "* " } else { "" }}${n.text}") }
+        for n in demo.notes.NotesRows.note_list_full()? { command_line.say("${n.sid ?? ""}  ${if n.pinned { "* " } else { "" }}${n.text}") }
     } else if args.len() == 2 && args[0] == "add" {
-        say(demo.notes.NotesRows.note_set(demo.notes.Note { text: args[1].clone() })?)
+        command_line.say(demo.notes.NotesRows.note_set(demo.notes.Note { text: args[1].clone() })?)
     } else if args.len() == 2 && args[0] == "pin" {
-        say(demo.notes.NotesApi.note_pin(args[1])?.text)
+        command_line.say(demo.notes.NotesApi.note_pin(args[1])?.text)
     } else if args.len() == 2 && args[0] == "delete" {
-        say("${demo.notes.NotesRows.note_delete(args[1])?}")
+        command_line.say("${demo.notes.NotesRows.note_delete(args[1])?}")
     } else { return false }
     true
 }
 
 priv fn call(args: Vec<str>) -> u8 needs { std.sys.Net, std.sys.Env, std.sys.Stdio } {
     try {
-        let peer = connect(NAME)?
-        defer { disconnect(peer) ?? () }
+        let peer = command_line.connect(NAME)?
+        defer { command_line.disconnect(peer) ?? () }
         let known = provide { demo.notes.NotesRows.Remote(peer), demo.notes.NotesApi.Remote(peer) } { own(args)? }
-        if known { 0 } else { wrong_command(NAME) }
+        if known { 0 } else { command_line.wrong_command(NAME) }
     } catch { rpcbin.Fault { text, .. } => { std.sys.Stdio.eprintln(text); 1 } }
 }
 
@@ -105,7 +108,7 @@ pub fn main() -> u8 {
     provide { std.sys.Host, std.tasks.PoolTasks } {
         let args = std.os.args()
         // First the standard commands: none of them opens the rows or makes a file.
-        if standard(About { name: NAME, version: VERSION, line: ABOUT, own: OWN }, args) is .Some(code) { return code }
+        if command_line.standard(about(), args) is .Some(code) { return code }
         if args == ["--server"] { provide { std.sys.Signals.Live } { serve() } } else { call(args) }
     }
 }

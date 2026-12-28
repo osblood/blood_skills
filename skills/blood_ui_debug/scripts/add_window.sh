@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Gives a repo what a testable window needs:
-#   add_window.sh FOLDER          ui_debug and rpcbin in vendor/, and build_window.sh
+#   add_window.sh FOLDER          ui_debug, rpcbin and command_line in vendor/, and build_window.sh
 #   add_window.sh FOLDER NAME     also a small program, package NAME, that works at once
 # Your own files are kept. The copies in vendor/ and build_window.sh are written anew.
 set -euo pipefail
@@ -15,21 +15,24 @@ to=$(cd "$1" && pwd)
 [ "$to" != "$(cd "$office" && pwd)" ] || { echo "blood_office is where this comes from" >&2; exit 2; }
 take() { mkdir -p "$to/$2"; git -C "$office" archive "HEAD:$1" | tar -x -C "$to/$2"; }
 take vendor/rpcbin vendor/rpcbin
+take vendor/command_line vendor/command_line
 take ui_debug/api vendor/ui_debug/api
 take ui_debug/window vendor/ui_debug/window
-sed -i 's|"../../vendor/rpcbin"|"../../rpcbin"|' "$to"/vendor/ui_debug/*/package.blood
+sed -i 's|"../../vendor/|"../../|' "$to"/vendor/ui_debug/*/package.blood
 git -C "$office" rev-parse HEAD > "$to/vendor/ui_debug.rev"
 cp "$skill/resources/build_window.sh" "$to/"
-parts='"vendor/rpcbin", "vendor/ui_debug/api", "vendor/ui_debug/window"'
+parts='"vendor/rpcbin", "vendor/command_line", "vendor/ui_debug/api", "vendor/ui_debug/window"'
 if [ -n "$name" ] && [ ! -e "$to/$name" ]; then
     take ui_debug/example "$name"
-    sed -i "s/ui_debug_example/$name/" "$to/$name"/*.blood
-    sed -i -e 's|"../window"|"../vendor/ui_debug/window"|' -e 's|^/// .*|/// `'"$name"'`: a window that agents can test.|' "$to/$name/package.blood"
+    sed -i -e "s/ui_debug_example/$name/" -e "s/NAME: str = \"greeter\"/NAME: str = \"$name\"/" "$to/$name"/*.blood
+    sed -i -e 's|"../window"|"../vendor/ui_debug/window"|' -e 's|"../../vendor/command_line"|"../vendor/command_line"|' -e 's|^/// .*|/// `'"$name"'`: a window that agents can test.|' "$to/$name/package.blood"
 fi
 if [ ! -e "$to/workspace.blood" ]; then
     printf 'Workspace {\n    toolchain: "0.0.25"\n    members: [%s%s]\n}\n' "${name:+\"$name\", }" "$parts" > "$to/workspace.blood"
-elif ! grep -q 'vendor/ui_debug/window' "$to/workspace.blood"; then
-    echo "add to the members in $to/workspace.blood: ${name:+\"$name\", }$parts"
+else
+    for m in $name vendor/rpcbin vendor/command_line vendor/ui_debug/api vendor/ui_debug/window; do
+        grep -q "\"$m\"" "$to/workspace.blood" || echo "add to the members in $to/workspace.blood: \"$m\""
+    done
 fi
 grep -qs '^/\?target/\?$' "$to/.gitignore" || printf 'target/\n.blood/\n' >> "$to/.gitignore"
 if [ -n "$name" ]; then echo "next: cd $to && blood pkg lock && ./build_window.sh $name.main target/$name"

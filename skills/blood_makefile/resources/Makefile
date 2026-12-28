@@ -50,7 +50,7 @@ stamp:
 	@printf '/// Written by make: empty when something was not committed.\nnamespace $(PKG)\n\npub const COMMIT: str = "$(COMMIT)"\n' > target/stamp.new
 	@cmp -s target/stamp.new $(DIR)/stamp.blood || cp target/stamp.new $(DIR)/stamp.blood
 
-vendor: ## Take rpcbin and store again from blood_oschema
+vendor: ## Take rpcbin, store and command_line again from blood_oschema
 	vendor/update.sh
 
 build: gen ## The one binary, for debug: builds fast

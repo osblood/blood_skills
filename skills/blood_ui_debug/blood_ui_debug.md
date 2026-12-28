@@ -21,7 +21,7 @@ cd ~/hero/code/blood_office && make mcp      # builds, and gives them to Claude 
 3. **Act** with `on: "label or id"` instead of x and y. An action answers when the result is drawn, so do not sleep. For something that comes later, use `ui_wait`.
 4. **Look** with `ui_screenshot`, or `picture: true` on the action. Text tells you what is there, only the picture tells how it looks.
 5. **Check** with `ui_check`, also after `ui_resize` to a small and a large window.
-6. **Stop** with `ui_stop`, always. Otherwise it stays under hero_proc.
+6. **Stop** with `ui_stop`, always. Otherwise it keeps running.
 
 After a change in the code: stop, build, start again. A running window is the old program.
 
@@ -38,8 +38,8 @@ After a change in the code: stop, build, start again. A running window is the ol
 
 | You see | Do this |
 |---|---|
-| `opened no window for tests in 15 seconds` | the program does not know `--debug`: see below |
-| `ended before it opened a window` | the message has its log. Often a wrong path |
+| `ran, but did not answer in 15 seconds` | the program does not know `--debug`: see below |
+| `ended before it answered` | the message has its log. Often a wrong path |
 | `is out of view: scroll first` | `ui_scroll` with `on` the list itself or an element that you do see in it, then click |
 | typing does nothing | click the field first; `ui_elements` must say `focused` |
 | the label is not found | `ui_elements` without `find`. What a program paints by itself is only there if it says so |
@@ -56,7 +56,15 @@ $S/scripts/add_window.sh ~/hero/code/my_app            # a repo with a window al
 cd ~/hero/code/my_app && ./build_window.sh greeter.main target/greeter
 ```
 
-Files that are there already are kept. The script says what you still have to add yourself.
+Then the program can start its own window for tests, with the commands of every Blood program (/skill:blood_one_binary):
+
+```bash
+target/greeter --start --debug test_one      # under hero_proc, or in screen without it
+target/greeter --list
+target/greeter --stop --debug test_one
+```
+
+`ui_list` and the other tools find it. Files that are there already are kept. The script says what you still have to add yourself.
 
 How it works inside, a program with its own loop or its own painting, and what the machine needs: [Inside a Program](./references/program.md).
 

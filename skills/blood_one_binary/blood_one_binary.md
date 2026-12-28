@@ -14,8 +14,9 @@ State of 28 December 2026. Update a line when it changes.
 
 | Part | Rust | Blood |
 |---|---|---|
-| one program, `--server` runs the server | nearly all repos | the template. Not `blood_foundry` (two programs), `blood_office` (`--headless`) and `blood_oschema/planner` (no flags) |
-| `--start`, `--stop`, `--status`, `--logs`, `--delete`, `--health` | **not built**: use `lab service` | **works**, in the template |
+| one program, `--server` runs the server | nearly all repos | the template. `blood_office` too. Not `blood_foundry` (two programs) and `blood_oschema/planner` (no flags) |
+| `--start`, `--stop`, `--list`, `--status`, `--logs`, `--delete`, `--health` | **not built**: use `lab service` | **works**, with the library `command_line` |
+| `--debug`: tests and agents see and use the window | not built | **works**, for programs with a window: /skill:blood_ui_debug |
 | calls and live streams on `rpc_bin.sock` | works | works |
 | the commit in the program | `lab build` | works, from the Makefile |
 | metadata format, `META` | written in hero_lib, not released | not made |
@@ -52,7 +53,7 @@ In `service.otoml`: `[[programs]]` has `dir = "server"`, and `[run]` has `args =
 ## Bring an older Blood repo to it
 
 - [ ] one package has a `main`; the commands of the client program are own commands of the service
-- [ ] `command_line.blood` of the template is in it, and `main` calls `standard(..)` first
+- [ ] the library `command_line` is in `vendor/`, and `main` calls `command_line.standard(..)` first. A copied `command_line.blood` is gone
 - [ ] hero_proc runs `<name> --server`, registered by the program itself
 - [ ] name and data folder are no arguments any more. A test that needs another name gets a build of its own, or a variable that only the test sets
 - [ ] the Makefile is the standard one, with the rest in `repo.mk` (/skill:blood_makefile)

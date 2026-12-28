@@ -7,34 +7,39 @@ The words and exit codes are those of every Hero program, so people and `lab` ne
 | none, `--help` | the help |
 | `--server` | runs the server in the foreground. Only hero_proc and `make run-fg` use it |
 | `--register` | tells hero_proc how to run it, starts nothing |
-| `--start` | registers, starts, and waits until it answers |
+| `--start [WORDS]` | registers, starts, and waits until it answers. Other words go to the program |
 | `--stop` | stops, and waits until it is gone. Good as well when it did not run |
 | `--restart` | both, so a new program file is used |
-| `--status` | does it run |
+| `--status` | does it run, and where |
+| `--list` | all that runs of this program: the service, and its windows for tests |
 | `--logs [-n 200] [-f]` | the last lines, or follow |
 | `--delete` | stops it and takes it out of hero_proc. Data and program stay |
 | `--health` | asks the running service |
 | `--version`, `--info` | name, version, commit |
 | `--meta` | the metadata. In Blood it says that there is none, and gives 1 |
 
-`--status`, `--health`, `--version` and `--info` take `--json`.
+| `--debug [NAME] [--visible]` | only when the program has a window: tests and agents can see and use it. Goes with `--start`, `--stop`, `--restart`, `--status`, `--logs`, `--delete`, or alone. See /skill:blood_ui_debug |
+
+`--status`, `--list`, `--health`, `--version` and `--info` take `--json`.
 
 Exit codes: `0` good, `1` failed, `2` wrong command, `3` for `--status` when it does not run.
 
 ## In Rust and in Blood
 
-Rust will have the macro `hero_main!`. Blood has a file: `server/command_line.blood`, **the same in every service**. Change it in the template of /skill:blood_service, not in a repo. `main` is then:
+Rust will have the macro `hero_main!`. Blood has a library: **`lib/command_line` in `blood_oschema`**, a copy of which is in `vendor/`. Change it there, never in a repo. `main` is then:
 
 ```blood
 pub fn main() -> u8 {
     provide { std.sys.Host, std.tasks.PoolTasks } {
         let args = std.os.args()
         // First the standard commands: none of them opens the rows or makes a file.
-        if standard(About { name: NAME, version: VERSION, line: ABOUT, own: OWN }, args) is .Some(code) { return code }
+        if command_line.standard(about(), args) is .Some(code) { return code }
         if args == ["--server"] { provide { std.sys.Signals.Live } { serve() } } else { call(args) }
     }
 }
 ```
+
+`about()` gives a `command_line.About`: name, version, one line, commit and the help of its own words. `window: true` allows `--debug`, and `serves: false` is for a window without a server.
 
 `std.os.args()[0]` is the first argument, not the name of the program.
 
@@ -49,4 +54,7 @@ Through the program `hero_proc`: `service add`, `service add-job`, `start`, `sto
 Rust will do this with one call on `rpc_bin.sock` of hero_proc, `service_quick_submit`. Blood can do that too when the contract of hero_proc is generated for it; the words stay the same.
 
 - hero_proc restarts it after a failure, not after a clean stop.
-- Do not write pid files, `screen` or `nohup` scripts.
+- **When hero_proc does not answer, the program goes in `screen`**, and `--status` says so. It is then not started again after a failure or a reboot. `screen -r blood.NAME` shows it, its log is `$PATH_VAR/command_line/NAME.log`. `--start --screen` does this in any case.
+- A program in screen stays there until `--restart`, also when hero_proc is back.
+- Do not write pid files, or `screen` or `nohup` scripts of your own: the library does it.
+- To start another program than your own, use `command_line.start_and_wait`, `find`, `stop` and `remove`.

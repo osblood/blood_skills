@@ -26,7 +26,7 @@ A new service gets it by itself (/skill:blood_service).
 | the program, quickly built | `make build` |
 | the program installed and running | `make run` |
 | what must be good before a push | `make check` |
-| new `rpcbin` and `store` | `make vendor`, then `make check` |
+| new `rpcbin`, `store` and `command_line` | `make vendor`, then `make check` |
 
 `make build`, `test`, `lint`, `release` and `check` run `make gen` first, so `gen/` always belongs to the schemas.
 

@@ -41,12 +41,11 @@ It needs Blood 0.0.25 (/skill:blood_install), the checkout `blood_oschema`, and 
 │   └── oschema -> oschemas    a link: hero_router looks there today
 ├── server/                    the one Blood package with a `main`
 │   ├── main.blood             yours: the wiring, and its own commands
-│   ├── command_line.blood     the standard commands, the same in every service
 │   ├── <domain>_live.blood    yours: the methods
 │   ├── <domain>_rules.blood   yours: what a row must obey
 │   ├── gen/                   made by `oschema`, not in Git
 │   └── stamp.blood            made by make: the commit, not in Git
-├── vendor/{rpcbin,store}      copies from blood_oschema, made by vendor/update.sh
+├── vendor/{rpcbin,store,command_line}   copies from blood_oschema, made by vendor/update.sh
 └── integration_test/run.sh
 ```
 
@@ -54,7 +53,7 @@ It needs Blood 0.0.25 (/skill:blood_install), the checkout `blood_oschema`, and 
 
 1. **The contract comes first.** For a service that exists in Rust, copy its `services/<name>/` and change nothing in it. The Rust repo stays the source.
 2. **One program.** Server and command line are the same file; there is no `_server` or `_client` beside it.
-3. **Never edit `gen/`, `vendor/` or `command_line.blood`.** Change the schema, `blood_oschema`, or this template.
+3. **Never edit `gen/` or `vendor/`.** Change the schema or `blood_oschema`.
 4. **Only `rpc_bin.sock`.** No HTTP and no JSON in the service: hero_router does that.
 5. **Another name, another service.** The name is part of each method id. A Blood service beside a running Rust one has its own name, its own data folder, and is called by that name.
 6. **If two services would have the same line, it belongs in `blood_oschema`.**

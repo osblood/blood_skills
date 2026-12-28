@@ -34,10 +34,11 @@ test-template: ## A service from the template of blood_service: checks, unit tes
 	@$(MAKE) --no-print-directory -C target/demo check build
 
 test-window: ## A window from blood_ui_debug: made, built and used. Needs blood_office with `make mcp` done
-	@rm -rf target/window/greeter target/window/vendor
+	@rm -rf target/window/greeter target/window/vendor target/window/workspace.blood target/window/package.lock
 	@skills/blood_ui_debug/scripts/add_window.sh target/window greeter
 	cd target/window && blood pkg lock && ./build_window.sh greeter.main target/greeter
 	skills/blood_ui_debug/examples/greeter_test.py target/window/target/greeter
+	target/window/target/greeter --start --debug test_greeter_skill && target/window/target/greeter --stop --debug test_greeter_skill
 
 install: test-skills ## Install the skills for Claude Code on this machine
 	@scripts/skills.py install
