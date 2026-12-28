@@ -14,7 +14,7 @@ priv const OWN: str = "
 "
 
 /// `COMMIT` is in `stamp.blood`, which `make` writes.
-priv fn about() -> command_line.About { command_line.About { name: NAME, version: VERSION, line: ABOUT, commit: COMMIT, own: OWN } }
+priv fn about(carried: rpcbin.Carried) -> command_line.About { command_line.About { name: NAME, version: VERSION, line: ABOUT, commit: COMMIT, own: OWN, carried: carried.clone() } }
 
 /// What runs for each call. A call that writes is one transaction: all of it, or nothing.
 priv layer App(methods: Vec<rpcbin.Method>): rpcbin.Handler needs { sql.Db, store.Place, std.sys.Clock } {
@@ -61,12 +61,12 @@ priv fn run(server: rpcbin.Server) -> u8
 }
 
 /// `--server`: opens the rows and serves until it is told to stop.
-priv fn serve() -> u8
+priv fn serve(about: command_line.About) -> u8
     needs { std.sys.Signals, std.sys.Env, std.sys.Net, std.sys.Fs, std.sys.Clock, std.sys.Poll, std.sys.Stdio, std.tasks.Tasks }
 {
     let folder = "${std.sys.Env.var("PATH_VAR") ?? "${std.sys.Env.var("HOME") ?? ""}/hero/var"}/$NAME"
     let file = "$folder/$NAME.sqlite"
-    let server = rpcbin.Server { path: rpcbin.socket_of(NAME), router: rpcbin.router(), service: NAME, version: VERSION, commit: about().commit_bytes(), methods: rpc_methods(NAME) }
+    let server = rpcbin.Server { path: rpcbin.socket_of(NAME), router: rpcbin.router(), service: NAME, version: VERSION, commit: about.commit_bytes(), methods: rpc_methods(NAME), carried: about.carried.clone() }
     try {
         std.sys.Fs.make_dir_all(folder)?
         provide { sql.sqlite.Open(file, readers: 4), store.Place.Is(NAME, 0) } {
@@ -107,8 +107,10 @@ priv fn call(args: Vec<str>) -> u8 needs { std.sys.Net, std.sys.Env, std.sys.Std
 pub fn main() -> u8 {
     provide { std.sys.Host, std.tasks.PoolTasks } {
         let args = std.os.args()
+        // All of services/NAME is in this program: see gen/carried.blood.
+        let about = about(provide { Inside } { carried() })
         // First the standard commands: none of them opens the rows or makes a file.
-        if command_line.standard(about(), args) is .Some(code) { return code }
-        if args == ["--server"] { provide { std.sys.Signals.Live } { serve() } } else { call(args) }
+        if command_line.standard(about, args) is .Some(code) { return code }
+        if args == ["--server"] { provide { std.sys.Signals.Live } { serve(about) } } else { call(args) }
     }
 }

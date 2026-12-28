@@ -1,4 +1,4 @@
-# Standard Makefile for a Hero service in Blood, version 2. `make` shows what it can do.
+# Standard Makefile for a Hero service in Blood, version 3. `make` shows what it can do.
 #
 # This file is THE SAME in every Blood repo: do not change it here. What is special for this repo
 # goes in repo.mk. Source: skill blood_makefile, blood_skills. The targets have the names of the
@@ -46,6 +46,8 @@ help: ## Show this list
 gen: libs stamp ## Write gen/ from the oschemas; says what you have to add
 	@$(MAKE) --no-print-directory -C $(OSCHEMA_REPO) generator >/dev/null
 	@$(OSCHEMA) gen $(SCHEMAS) $(NAME) $(DIR) $(PKG)
+	@# All of services/NAME goes in the program, when package.blood asks for it (skill blood_one_binary).
+	@! grep -qs hero_carried $(DIR)/package.blood || $(OSCHEMA) meta services/$(NAME) $(NAME) $(DIR) $(PKG) "$(COMMIT)"
 
 stamp:
 	@mkdir -p target

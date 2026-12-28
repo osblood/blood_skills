@@ -1,39 +1,64 @@
 # Embedded Metadata
 
-**Not made for Blood yet.** This page says what it must be, so that it is made once and in one way.
+**Works since 28 December 2026.** A Blood program carries its `services/<name>/`, in the same form as a Rust one: the same folder gives the same hash, and the same schemas give the same documents.
 
-## What it is
+## Put it in a service
 
-From `services/<name>/`: `service.otoml`, `oschemas/`, `happs/` and `flows/`. Not `docs/`, no hidden files, and a link inside those parts is an error. The link `oschema` stands beside them, so it does no harm.
+1. `server/package.blood`: name the C file that is generated.
+
+   ```blood
+   ffi: Ffi { symbols: ["hero_carried_*"], common: Link { c_sources: ["gen/carried.c"], include_dirs: ["gen"] } }
+   ```
+
+2. `main.blood`: read it once, and give it to the command line and to the server.
+
+   ```blood
+   let about = about(provide { Inside } { carried() })
+   // command_line.About { .., carried }     for --meta
+   // rpcbin.Server { .., carried }          for hero_router
+   ```
+
+3. The Makefile: nothing. `make gen` of the standard one (version 3) sees the line in `package.blood`, and packs.
+
+`<name> --meta` then shows the files. hero_router can call the service about a minute after it starts, without a checkout and without the build farm.
+
+A service that runs under another name than its contract, such as blood_planner with `services/hero_planner`, needs nothing special: the documents do not hold the name.
+
+## What goes in
+
+From `services/<name>/`: `service.otoml`, `oschemas/`, `happs/` and `flows/`. Not `docs/`, no hidden files. **A link inside those parts is an error**: copy the files.
 
 | Part | Form |
 |---|---|
 | the list | `_manifest.tsv`, a line for each file, sorted: path, size, BLAKE3, `644`, with tabs between. Paths start with `services/<name>/` |
 | the files | one `tar` (ustar, time 0, mode 644), the list first, packed with zstd |
-| **the metadata hash** | BLAKE3 of the list. Always there |
+| **the metadata hash** | BLAKE3 of the list. It does not depend on how zstd packed it |
 | **the commit** | only when all in the repo was committed |
 | the mark in the program | `\0HeroSvcMeta/1\r\n`, length of the commit in 1 byte, commit in 32, hash in 32, length of the files in 4 (low byte first), then the files |
-| largest | 8 MB packed, 64 MB unpacked |
+| largest | 8 MB packed, 64 MB unpacked, 20,000 files |
 
-The truth is `hero_lib/crates/rpc/src/meta.rs`. The hash does not depend on how zstd packed it, so Blood's own zstd is good enough.
+The truth is `hero_lib/crates/rpc/src/meta.rs`.
 
-## Getting it into a Blood program
+## What the service answers
 
-Rust does it with a macro. Blood 0.0.25 cannot read a file while it compiles: `@include_bytes` is inside the compiler only. Three ways:
+The question `META` (kind `0x26`) and one byte. The answer is a binary message like any other.
 
-| Way | Good | Bad |
-|---|---|---|
-| **put it behind the finished program** | no C, no large source; readers search the whole file for the mark, so they find it | after the build, one step more. `strip` would remove it |
-| a generated source file with the bytes as text | plain Blood | readers do not find the mark; slow to compile |
-| a C file with `.incbin` | in the program itself | C, so `allow_ffi` in every service |
+| Part | Answer |
+|---|---|
+| 0 | the hash |
+| 1 | all methods: a JSON object of each domain to its OpenRPC document. **Only this content is JSON**, because the router and AI read OpenRPC. Calls are binary |
+| 2 | the files, packed |
 
-**Advice: the first.** Tried on 28 December 2026: bytes behind the program of the template do not disturb it, and the mark is found. The program reads its own file, `/proc/self/exe`, once at the start.
+## How it is made
 
-## To make, in `blood_oschema`
+| Where | What |
+|---|---|
+| `rpcbin/meta.blood` in blood_lib | pack, unpack, the mark, `--meta`, the answers |
+| `oschema docs` in blood_oschema | the OpenRPC documents, with `x-hero-intent` from `intent.otoml` |
+| `oschema meta` | writes `gen/carried.*`: the bytes, a C file with `.incbin`, and `carried()` |
 
-1. `meta pack <services/name> <program>`: checks the folder, packs it, and puts it behind the program. Blood has what it needs: the package `tar`, `std.compress.zstd`, `std.hash.blake3`. **Compare it with Rust**: the same folder must give the same hash.
-2. In `rpcbin`: read it at the start, put the hash in INFO, and answer `META` (see *Compatible with Hero* in /skill:blood_service).
-3. `META` part `api` needs the OpenRPC document of each domain. `oschema` does not make those yet.
-4. The Makefile calls it after `build` and `release`, and `--meta [dir]` shows or writes the files.
+Blood 0.0.25 cannot read a file while it compiles, and C can. Bytes behind the finished program also work on Linux, but fall outside the signature on a Mac.
 
-Until then: do not make a form of your own, and do not write a program that says it has metadata.
+A wrong `intent.otoml` stops nothing: then no intents are used, and `make gen` prints a warning.
+
+`make -C compatibility_test meta` in blood_oschema lets Rust read a Blood program and compare every document.

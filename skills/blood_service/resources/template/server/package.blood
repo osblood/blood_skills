@@ -2,6 +2,8 @@
 Package {
     name: "demo"
     entry: "demo.main"
+    // services/<name> in the program: gen/carried.c is made by `make gen`.
+    ffi: Ffi { symbols: ["hero_carried_*"], common: Link { c_sources: ["gen/carried.c"], include_dirs: ["gen"] } }
     deps: [
         Dep { name: "rpcbin" },
         Dep { name: "command_line" },

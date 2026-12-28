@@ -5,7 +5,7 @@
 | You want to | Read |
 |---|---|
 | the standard commands, and how they are made | [The Command Line](./references/command_line.md) |
-| what is packed, and how it can get into a Blood program | [Embedded Metadata](./references/embedded_metadata.md) |
+| what is packed, and how to put it in your service | [Embedded Metadata](./references/embedded_metadata.md) |
 | start a service with all of this | /skill:blood_service |
 
 ## What works today
@@ -14,14 +14,13 @@ State of 28 December 2026. Update a line when it changes.
 
 | Part | Rust | Blood |
 |---|---|---|
-| one program, `--server` runs the server | nearly all repos | the template. `blood_office` too. Not `blood_foundry` (two programs) and `blood_oschema/planner` (no flags) |
+| one program, `--server` runs the server | nearly all repos | the template. `blood_office` too. `blood_planner` too. Not `blood_foundry` (two programs) |
 | `--start`, `--stop`, `--list`, `--status`, `--logs`, `--delete`, `--health` | **not built**: use `lab service` | **works**, with the library `command_line` |
 | `--debug`: tests and agents see and use the window | not built | **works**, for programs with a window: /skill:blood_ui_debug |
 | calls and live streams on `rpc_bin.sock` | works | works |
 | the commit in the program | `lab build` | works, from the Makefile |
-| metadata format, `META` | written in hero_lib, not released | not made |
-| metadata in the program | not built | not made; a way that works was tried |
-| the router reads the program | not built | the same router |
+| metadata in the program, `META`, `--meta` | works | **works**: `blood_planner` and the template. Not yet in `blood_office`, `blood_foundry` and `blood_publisher` |
+| the router asks the service what it can do | works | works |
 
 ## The folder that goes in
 
