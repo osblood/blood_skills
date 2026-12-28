@@ -20,6 +20,8 @@ Which libraries there are: `ls ~/hero/code/blood_lib/lib`, and the comment at th
 
 | You want | Command |
 |---|---|
+| is Blood here, in the right version, with the tools? Install what is missing | `make setup`; `make setup-check` only looks. Every build looks too |
+| the newest `blood_lib` | `make libs-update` |
 | `blood_lib` as it lies there, on any branch, with changes that are not committed | `make libs`, or any other target |
 | `blood_lib` first put on a branch by `lab`, and up to date | `make build LIB_BRANCH=development` |
 | and that branch made, when the Forge does not have it | `... LIB_FORCE=1` |
@@ -65,6 +67,7 @@ A repo that has its own `lib/` in git moves that folder first: `make libs` stops
 
 | It says | Do this |
 |---|---|
+| `this repo is for Blood  and blood_lib is for 0.0.25` | `workspace.blood` does not say its version: add `toolchain: "0.0.25"` |
 | `member ... is not inside the checkout`, `is a symbolic link` | you named `../blood_lib` in `workspace.blood`; write `lib/<name>` |
 | a package `rpcbin` is not found, in a new checkout | you called `blood` before `make libs` |
 | `blood_lib has no lib/<name>` | another branch lies there, or the name is wrong: `git -C ../blood_lib branch --show-current` |
