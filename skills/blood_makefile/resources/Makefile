@@ -1,4 +1,4 @@
-# Standard Makefile for a Hero service in Blood, version 4. `make` shows what it can do.
+# Standard Makefile for a Hero service in Blood, version 5. `make` shows what it can do.
 #
 # This file is THE SAME in every Blood repo: do not change it here. What is special for this repo
 # goes in repo.mk. Source: skill blood_makefile, blood_skills. The targets have the names of the
@@ -25,6 +25,7 @@ FILTER ?=
 LINES  ?= 100
 M      ?=
 
+# With $(BLOOD), its full path: the make of macOS (3.81) looks for a plain name in the PATH it began with.
 BLOOD   ?= $(or $(shell command -v blood),$(HOME)/.local/blood/blood)
 export PATH := $(dir $(BLOOD)):$(PATH)
 BIN     := $(or $(PATH_BIN),$(HOME)/hero/bin)
@@ -57,10 +58,10 @@ stamp:
 	@cmp -s target/stamp.new $(DIR)/stamp.blood || cp target/stamp.new $(DIR)/stamp.blood
 
 build: gen ## The one binary, for debug: builds fast
-	@blood build --dev $(PKG).main -o target/$(NAME)
+	@$(BLOOD) build --dev $(PKG).main -o target/$(NAME)
 
 release: gen ## The one binary, optimized
-	@blood build $(PKG).main -o target/$(NAME)
+	@$(BLOOD) build $(PKG).main -o target/$(NAME)
 
 install: release ## Build and put it in ~/hero/bin
 	@install -D target/$(NAME) $(BIN)/$(NAME)
@@ -74,10 +75,10 @@ lint: gen ## What the linter says of our own code
 	@out=$$(blood lint 2>&1 | grep -E "lint\[" | grep -vE "^(lib/|.*/gen/)" || true); [ -z "$$out" ] || { echo "$$out"; exit 1; }
 
 check: gen gen-check lint test ## What must be good before a push
-	@blood check
+	@$(BLOOD) check
 
 test: gen ## Unit tests: they need no running service
-	@blood test $(if $(FILTER),-k "$(FILTER)")
+	@$(BLOOD) test $(if $(FILTER),-k "$(FILTER)")
 
 test-integration: ## Against the service that runs here (first: make run)
 	@$(INTEGRATION_CMD)
