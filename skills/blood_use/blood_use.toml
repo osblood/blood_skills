@@ -1,0 +1,12 @@
+description = "Write, check, test and build Blood in the Hero repos: the commands, how a repo is laid out, and the mistakes that cost us time."
+links = ["blood_install", "blood_oschema", "blood_foundry"]
+tags = ["build", "testing", "tool"]
+purposes = [
+ "Check, lint, test and build a Blood package.",
+ "Set up a workspace with packages, dependencies and capabilities.",
+ "Use a library of another Hero repo in Blood.",
+ "Find the exact signature of a function in the standard library.",
+ "Read a compiler message that is hard to understand, and fix it.",
+ "Write a test that uses files, time or chance without touching the machine.",
+ "Write a program that stops well on SIGTERM.",
+]

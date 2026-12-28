@@ -1,0 +1,47 @@
+/// What the skill blood_use says, so that the compiler tells when it is no longer true.
+namespace lessons
+
+struct Pair { priv k: str, priv n: u64 }
+
+priv fn twice<T: std.Clone>(x: T) -> Vec<T> { [x.clone(), x.clone()] }
+
+test "lists and maps" {
+    let list: Vec<u64> = [1, 2]
+    let last: Option<u64> = try list.pop()
+    assert last == .Some(2)
+    list.clear()
+    let none: Option<u64> = try list.pop()
+    assert none == .None
+    let m: Map<str, u64> = Map.new()
+    let _ = m.insert("a", 1)
+    assert m.contains("a") && !m.contains("b")
+    for (k, v) in m.entries() { assert k == "a" && v == 1 }
+}
+
+test "text is cut by bytes" {
+    let s = "caf\u{e9}s"
+    let part = s[0..3].clone()
+    assert part == "caf"
+    assert s.floor_char_boundary(4) == 3
+}
+
+test "sort, and copies of any type" {
+    let all = [Pair { k: "b", n: 2 }, Pair { k: "a", n: 9 }]
+    let v: Vec<Pair> = all.to_vec()
+    v.sort_by() { a, b => std.text.cmp(a.k, b.k) }
+    assert v[0].n == 9
+    v.sort_by() { a, b => a.n.cmp(b.n) }
+    assert v[0].k == "b"
+    assert twice("x").len() == 2
+}
+
+test "a loop that ends when it is told" {
+    provide { std.sys.Clock.Live, std.tasks.PoolTasks } {
+        let over = scope {
+            let due = fork { while (try std.tasks.sleep(std.time.millis(5))) is .Ok(_) { () } }
+            std.tasks.Task.cancel(move due)
+            true
+        }
+        assert over
+    }
+}

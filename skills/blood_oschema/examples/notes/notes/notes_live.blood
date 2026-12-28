@@ -1,0 +1,15 @@
+/// What the domain `notes` does.
+namespace notes.notes
+
+pub layer NotesApi.Memory(all: std.sync.Mutex<Vec<Note>>): NotesApi needs { rpcbin.Caller } {
+    fn note_add(text: str) -> Note fails { rpcbin.Fault } {
+        rpcbin.Caller.who().require_admin()?
+        if text.trim().len() == 0 { fail rpcbin.declared(0, "a note needs text", .None) }
+        all.with { mut list =>
+            let n = Note { id: (list.len() + 1).to_u32(), text: text.clone() }
+            list.push(n.clone())
+            n
+        }
+    }
+    fn note_list() -> Vec<Note> fails { rpcbin.Fault } { all.with { mut list => list.clone() } }
+}

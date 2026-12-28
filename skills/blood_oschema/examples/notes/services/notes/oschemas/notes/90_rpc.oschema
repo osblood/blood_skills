@@ -1,0 +1,8 @@
+service NotesApi {
+  version: "1.0.0"
+  # keeps a line, and gives it its number
+  note_add(text: str) -> Note
+    error: Refused
+  note_list()         -> [Note]
+    error: Refused
+}

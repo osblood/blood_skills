@@ -1,0 +1,9 @@
+name        = "blood_skills"
+display     = "Blood Skills"
+description = "What an agent has to know to work with the language Blood in Hero: install it, write it, make a service from an oschema."
+status      = "construction"
+forge_org   = "blood_code"
+forge_repo  = "blood_skills"
+forge_repo_branch = "development"
+content     = []
+services    = []

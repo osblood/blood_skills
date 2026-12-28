@@ -1,0 +1,14 @@
+description = "Make a Hero service in Blood from its oschema: generate the types, the client and the list of methods, and write the server around it."
+technology = ["rpc"]
+links = ["blood_use", "blood_install", "blood_foundry", "oschema"]
+tags = ["core", "network", "build"]
+purposes = [
+ "Generate Blood types, a client and a server skeleton from .oschema files.",
+ "Write the methods of a domain as a layer.",
+ "Serve them on the standard socket, with sessions of hero_router.",
+ "Call a Hero service from a Blood program.",
+ "Say who may call a method, and answer with the errors of the schema.",
+ "Change the schema of a service that is there already.",
+ "Test methods without a socket.",
+ "Run a Blood service under hero_proc.",
+]

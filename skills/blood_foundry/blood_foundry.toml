@@ -1,0 +1,11 @@
+description = "Run and use blood_foundry, the Foundry server in Blood, or use its library on a repository file."
+technology = ["rpc"]
+links = ["blood_use", "blood_oschema"]
+tags = ["storage", "data", "git"]
+purposes = [
+ "Start, stop and test the Foundry server in Blood.",
+ "Read and write files of a repository from the command line.",
+ "Call the server from a Blood program.",
+ "Open a db.foundry file with the library, without a server.",
+ "Know what the Rust server can do and this one cannot.",
+]

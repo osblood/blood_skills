@@ -1,0 +1,42 @@
+/// The server, and with `try` a client that calls it.
+namespace notes
+
+pub const NAME: str = "test_blood_notes"
+
+priv layer App(all: std.sync.Mutex<Vec<notes.notes.Note>>): rpcbin.Handler {
+    fn run(index: u64, who: rpcbin.SessionInfo, params: Vec<u8>) -> Vec<u8> fails { rpcbin.Fault, rpcbin.Malformed } {
+        provide { rpcbin.Caller.Is(who) } { provide { notes.notes.NotesApi.Memory(all) } { rpc_dispatch(index, who, params)? } }
+    }
+    fn follow(index: u64, who: rpcbin.SessionInfo, query: rpcbin.Query) -> rpcbin.Follow fails { rpcbin.Fault, rpcbin.Malformed } { rpcbin.no_stream()? }
+}
+
+priv fn call() needs { std.sys.Net, std.sys.Env, std.sys.Stdio } fails { rpcbin.Fault } {
+    let router = rpcbin.router()
+    let opened = provide { rpcbin.Sessions.Remote(router) } { rpcbin.Sessions.session_open_local(rpcbin.LocalSession { service: NAME })? }
+    let peer = rpcbin.Peer { service: NAME, path: rpcbin.socket_of(NAME), session: opened.rpc_session.bytes }
+    provide { notes.notes.NotesApi.Remote(peer) } {
+        let n = notes.notes.NotesApi.note_add("hello")?
+        std.sys.Stdio.write_out("note ${n.id}, of ${notes.notes.NotesApi.note_list()?.len()}\n") ?? ()
+    }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        if std.os.args().contains("try") {
+            try { call()?; return 0 } catch { f => { std.sys.Stdio.eprintln("${f.code}: ${f.text}"); return 1 } }
+        }
+        let server = rpcbin.Server { path: rpcbin.socket_of(NAME), router: rpcbin.router(), service: NAME, version: "0.1.0", methods: rpc_methods(NAME) }
+        let bus = rpcbin.Bus.new()
+        defer rpcbin.Bus.close(move bus)
+        let all: std.sync.Mutex<Vec<notes.notes.Note>> = std.sync.Mutex.new([])
+        defer { let _ = std.sync.Mutex.into_inner(move all) }
+        serve(server, all, bus)
+    }
+}
+
+/// Apart from `main`: a layer takes a lock only as a `view` parameter, not as a local.
+priv fn serve(server: rpcbin.Server, all: view std.sync.Mutex<Vec<notes.notes.Note>>, bus: rpcbin.Bus) -> u8
+    needs { std.sys.Net, std.sys.Fs, std.sys.Clock, std.sys.Poll, std.sys.Stdio, std.sys.Process, std.tasks.Tasks }
+{
+    provide { App(all) } { rpcbin.serve_until_told(server, bus) }
+}

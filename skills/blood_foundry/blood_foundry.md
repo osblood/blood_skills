@@ -1,0 +1,51 @@
+# Blood Foundry
+
+Repositories with their history in one SQLite file each. `~/hero/code/blood_foundry` has the library (`core/`), the server and a client. The files are the same as those of the Rust `hero_foundry`; the server is another one, with its own name and data.
+
+## Run
+
+```bash
+cd ~/hero/code/blood_foundry
+make run        # build, install, start under hero_proc
+make status
+make            # all targets
+```
+
+## By hand
+
+```bash
+export PATH=$HOME/hero/bin:$PATH
+blood_foundry_client blood_foundry create notes
+blood_foundry_client blood_foundry put notes a.md "hello"
+blood_foundry_client blood_foundry cat notes a.md
+blood_foundry_client blood_foundry log notes
+```
+
+## From Blood
+
+```blood
+let peer = foundry_client.connect("blood_foundry")?
+provide { foundry_server.repo.RepoApi.Remote(peer) } {
+    let f = foundry_server.repo.RepoApi.repo_read_file(foundry_server.repo.ReadFileInput { repo_name: "notes", path: "a.md" })?
+}
+foundry_client.disconnect(peer)?
+```
+
+Without a server, on the file itself:
+
+```blood
+let r = foundry.Repo.open("/data/notes/db.foundry")?
+defer foundry.Repo.close(move r)
+let data = r.read(r.tip("")?, "a.md")?
+```
+
+## Know this
+
+- **What it cannot do yet:** sync, sharing, remotes, signing, web sync, export and import. Those methods answer "not written yet". The list is in `docs/blood_foundry_manual/03_server.md`.
+- **Binary RPC only.** Programs that call the Rust server with JSON cannot use it.
+- **Never let two servers write in one repository folder.** Give the Blood server its own.
+- `repo_stage` answers before there is a commit. Need the commit now? Call `repo_flush`.
+
+## Change it
+
+`make check lint test test-integration` after each change, and `make test-compat` when the file format could be touched.

@@ -1,0 +1,10 @@
+# One line of text.
+Note = {
+  id:   u32
+  text: str
+}
+
+# -32000 — the server says no, and why.
+Refused = {
+  message: str
+}

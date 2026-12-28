@@ -1,0 +1,6 @@
+target/
+.blood/
+.blood-db/
+.hero/
+*.log
+.DS_Store

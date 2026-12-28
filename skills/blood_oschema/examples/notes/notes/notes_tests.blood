@@ -1,0 +1,17 @@
+namespace notes.notes
+
+test "a note gets a number, and an empty one is refused" {
+    let all: std.sync.Mutex<Vec<Note>> = std.sync.Mutex.new([])
+    defer { let _ = std.sync.Mutex.into_inner(move all) }
+    try_it(all)?
+}
+
+priv fn try_it(all: view std.sync.Mutex<Vec<Note>>) fails { rpcbin.Fault } {
+    let me = rpcbin.SessionInfo { rpc_session: rpcbin.Bin { bytes: rpcbin.no_session() }, box: true, ends_at: rpcbin.Time { secs: 0 } }
+    provide { rpcbin.Caller.Is(me), NotesApi.Memory(all) } {
+        assert NotesApi.note_add("one")?.id == 1
+        let code: i64 = try { let _ = NotesApi.note_add(" ")?; 0 } catch { f => f.code }
+        assert code == -32000
+        assert NotesApi.note_list()?.len() == 1
+    }
+}
