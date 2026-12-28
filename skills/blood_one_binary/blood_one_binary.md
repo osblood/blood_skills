@@ -14,12 +14,12 @@ State of 28 December 2026. Update a line when it changes.
 
 | Part | Rust | Blood |
 |---|---|---|
-| one program, `--server` runs the server | nearly all repos | the template. `blood_office` too. `blood_planner` too. Not `blood_foundry` (two programs) |
+| one program, `--server` runs the server | nearly all repos | the template. `blood_office` too. `blood_planner` too. `blood_foundry` too, with its client still a program of its own |
 | `--start`, `--stop`, `--list`, `--status`, `--logs`, `--delete`, `--health` | **not built**: use `lab service` | **works**, with the library `command_line` |
 | `--debug`: tests and agents see and use the window | not built | **works**, for programs with a window: /skill:blood_ui_debug |
 | calls and live streams on `rpc_bin.sock` | works | works |
 | the commit in the program | `lab build` | works, from the Makefile |
-| metadata in the program, `META`, `--meta` | works | **works**: `blood_planner`, `blood_publisher`, `blood_office` and the template. Not yet in `blood_foundry` |
+| metadata in the program, `META`, `--meta` | works | **works**: `blood_planner`, `blood_publisher`, `blood_office`, `blood_foundry` and the template |
 | the router asks the service what it can do | works | works |
 
 ## The folder that goes in
