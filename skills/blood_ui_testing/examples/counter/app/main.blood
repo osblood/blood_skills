@@ -1,0 +1,45 @@
+/// One window, and the three ways in: a person, a picture (`--snap`), and a test that uses it (`--debug`).
+namespace counter
+
+@derive(Copy)
+enum Msg { More, Clear }
+
+struct Model { count: u64 = 0 }
+
+impl ui.App<Msg> for Model {
+    fn draw(s: Model, mut v: ui.View<Msg>) {
+        let t = ui.Theme.light()
+        let root = v.style(ui.Style { bg: .Some(t.bg), pad: ui.Insets.all(20.0) })
+        v.col("root", ui.Box { w: .Fill, h: .Fill, gap: 12.0, style: root }) { mut v =>
+            v.text("count", "Count: ${s.count}", ui.StyleId.none())
+            v.button("more", "More", .More)
+            v.button("clear", "Clear", .Clear)
+        }
+    }
+
+    fn on(mut s: Model, msg: Msg, mut _cmds: ui.Cmds<Msg>) {
+        match msg { .More => s.count += 1, .Clear => s.count = 0 }
+    }
+}
+
+/// The state of a scene. The same for the pictures and for the tests.
+priv fn scene(name: str) -> Model { Model { count: if name == "full" { 42 } else { 0 } } }
+
+priv fn wants_capture(args: [str]) -> bool {
+    for a in args { for w in ["--list-scenes", "--scene", "--snap", "--strip", "--out", "--video", "--trace"] { if a == w { return true } } }
+    false
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, ui.WindowHost, std.tasks.PoolTasks } {
+        let args = std.os.args()
+        if wants_capture(args.view_of()) {
+            return poraui.capture.command<Model, Msg>("Counter", poraui.capture.Size { width: 360, height: 240 }, ["empty", "full"]) { o => scene(o.scene) }
+        }
+        if command_line.standard(command_line.About { name: "counter", version: "0.1.0", line: "Counts", serves: false, window: true }, args) is .Some(code) { return code }
+        ui_debug.run("Counter", 360.0, 240.0, scene("empty"), { s, mut v => ui.App.draw(s, mut v) }, { mut s, move msg, move cmds =>
+            ui.App.on(mut s, msg, mut cmds)
+            move cmds
+        })
+    }
+}

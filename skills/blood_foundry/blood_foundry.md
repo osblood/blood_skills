@@ -1,6 +1,6 @@
 # Blood Foundry
 
-Repositories with their history in one SQLite file each. `~/hero/code/blood_foundry` has the library (`core/`), the server and a client. The files are the same as those of the Rust `hero_foundry`; the server is another one, with its own name and data.
+Repositories with their history in one SQLite file each. `~/hero/code/blood_foundry` has the library (`core/`) and two programs: `hfoundry`, the server and the command line (`server/`), and `hfoundry_ui`, the window only (`ui/`). The files are the same as those of the Rust `hero_foundry`; the server is another one, with its own name and data.
 
 ## Run
 
@@ -15,10 +15,10 @@ make            # all targets
 
 ```bash
 export PATH=$HOME/hero/bin:$PATH
-hfoundry_client blood_foundry create notes
-hfoundry_client blood_foundry put notes a.md "hello"
-hfoundry_client blood_foundry cat notes a.md
-hfoundry_client blood_foundry log notes
+hfoundry blood_foundry create notes
+hfoundry blood_foundry put notes a.md "hello"
+hfoundry blood_foundry cat notes a.md
+hfoundry blood_foundry log notes
 ```
 
 ## From Blood

@@ -1,0 +1,37 @@
+namespace counter
+
+priv fn open(name: str) -> poraui.scene.Harness<Model, Msg> {
+    let h = poraui.scene.Harness.open<Model, Msg>(scene(name), 360.0, 240.0, false)
+    h.redraw()
+    move h
+}
+
+test "a click counts, and the screen says so" {
+    let h = open("empty")
+    assert h.speak("root/more").contains("More")
+    assert h.click("root/more")
+    h.redraw()
+    assert h.model.count == 1
+    assert h.speak("root/count").contains("Count: 1")
+}
+
+test "the keyboard does it too" {
+    let h = open("empty")
+    h.key(.Tab)
+    h.key(.Enter)
+    h.redraw()
+    assert h.model.count == 1
+}
+
+test "clear empties a full counter" {
+    let h = open("full")
+    assert h.click("root/clear")
+    h.redraw()
+    assert h.model.count == 0
+}
+
+test "a control that is not there is not clicked" {
+    let h = open("empty")
+    assert !h.click("root/nothing")
+    assert h.find("root/nothing") is .None
+}

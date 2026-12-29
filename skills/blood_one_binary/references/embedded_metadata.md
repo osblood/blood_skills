@@ -30,6 +30,8 @@ A service that runs under another name than its contract, such as blood_planner 
 
 From `services/<name>/`: `service.otoml`, `oschemas/`, `happs/`, `happs2/` and `flows/`. Not `docs/`, no hidden files. **A link inside those parts is an error**: copy the files.
 
+`happs/` are the screens for Hero Navigator, `happs2/` those for the Blood Navigator, `hnav`. What they are, how `hnav` gets them and how to add one is the same for Rust and Blood: /skill:one_binary, *happs and happs2*. `blood_planner` is the example: `services/hero_planner/happs2/planner`.
+
 | Part | Form |
 |---|---|
 | the list | `_manifest.tsv`, a line for each file, sorted: path, size, BLAKE3, `644`, with tabs between. Paths start with `services/<name>/` |

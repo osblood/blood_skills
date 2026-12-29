@@ -13,6 +13,7 @@ What an agent has to know to work with the language Blood in Hero.
 | [blood_one_binary](skills/blood_one_binary/blood_one_binary.md) | what is in `services/`, what is embedded, `--server`, `--start`, `--stop`. Counterpart of `one_binary` in hero_skills |
 | [blood_makefile](skills/blood_makefile/blood_makefile.md) | the standard Makefile. Counterpart of `one_binary_makefile` |
 | [blood_hero_ui](skills/blood_hero_ui/blood_hero_ui.md) | build native GPU desktop UIs in Blood with BloodHeroUI / PoraUI (`poraui.*`) |
+| [blood_ui_testing](skills/blood_ui_testing/blood_ui_testing.md) | test a window in three ways: harness, headless capture, live |
 | [blood_ui_debug](skills/blood_ui_debug/blood_ui_debug.md) | see and use a Blood window as you would a web page, and make a program testable |
 | [blood_foundry](skills/blood_foundry/blood_foundry.md) | run and use the Foundry server in Blood |
 

@@ -117,6 +117,8 @@ blood run
 
 On Linux, `make setup` (from `/skill:blood_lib`) installs host UI libraries and `wgpu-native` prerequisites without root.
 
+All ways to test, with a program that has them: /skill:blood_ui_testing.
+
 ### Verify without a display (`poraui.scene.Harness`)
 
 Write fast deterministic tests for every main workflow (clicking buttons, filling forms, toggling state, verifying accessible text) without opening a window:

@@ -5,7 +5,8 @@ tags = ["build", "git"]
 
 purposes = [
     "Use a shared Blood library in a repo.",
-    "Know why lib/ is not in git and must not be edited.",
+    "Know which part of lib/ is in git, and which is a mirror that must not be edited.",
+    "Put the own libraries of a repo in lib/ with lib.own, and let its programs use them.",
     "Change rpcbin, store or command_line and test it in a program at once.",
     "Build with another branch or commit of blood_lib.",
     "Build exactly what a repo was pushed with.",

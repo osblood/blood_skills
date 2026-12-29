@@ -6,6 +6,7 @@ purposes = [
  "Check, lint, test and build a Blood package.",
  "Set up a workspace with packages, dependencies and capabilities.",
  "Use a library of another Hero repo in Blood.",
+ "Know where libraries go (lib/) and where programs go.",
  "Find the exact signature of a function in the standard library.",
  "Read a compiler message that is hard to understand, and fix it.",
  "Write a test that uses files, time or chance without touching the machine.",

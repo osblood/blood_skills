@@ -39,9 +39,25 @@ It is the same folder as in Rust, with the same files. **Nothing in it is writte
 
 In `service.otoml`: `[[programs]]` has `dir = "server"`, and `[run]` has `args = ["--server"]`.
 
+## Two programs per service: `<svc>` and `<svc>_ui`
+
+Every Blood service has exactly **two installed programs**, and each has its own folder:
+
+| Program | Folder | What it is |
+|---|---|---|
+| `<svc>` (e.g. `hoffice`) | `server/` | the command line and the server: `--server`, `--start`, `--stop`, `--status`, `--logs`, `--list`, `--health`, and the commands for people (`hoffice list`). **No window code, and no UI package in its dependencies.** |
+| `<svc>_ui` (e.g. `hoffice_ui`) | `ui/` | the user interface only. It never starts a server. It calls `<svc>` over RPC, and when the service is needed but not running it shows a clear error that says how to start it (`hoffice --start`). |
+
+Rules for the two:
+
+- `server/` and `ui/` are two packages with their own `package.blood`. `server/` must not depend on `ui`, `ui_debug`, `hero.theme`, `md`, `syntax` or any other package that links macOS or Linux GUI libraries. Check with `otool -L` (macOS) or `ldd` (Linux): the `<svc>` binary links `libSystem` and nothing from a window stack.
+- `ui/` depends on `server/` only for its typed clients (the generated `*Api.Remote(peer)` types), never on the server's `run_main`.
+- The UI shows a window and talks to the service. It does not start, stop or change the service. If it cannot reach the service it says so and stops with an error, it does not fall back to anything.
+- Both are built by the same Makefile and installed in `~/hero/bin` together. Names: the program is named after the folder's package (`hoffice`, `hoffice_ui`).
+
 ## Rules
 
-1. **One program per service.** A client for people is a command of the service: `blood_notes list`. Test programs may be apart; they are not installed.
+1. **Two programs per service** (above). A client for people is a command of `<svc>`: `hoffice list`, not a third program. Test programs may be apart; they are not installed.
 2. **Without arguments it shows its help.** It never starts a server by accident.
 3. **All metadata is in `services/<name>/`, and only there.** One folder is one happ or one flow; the folders are the list.
 4. **Paths are relative to `services/<name>/`:** `flows/<flow>`, or `<service>/flows/<flow>`. No absolute path, no `../`.
@@ -52,7 +68,8 @@ In `service.otoml`: `[[programs]]` has `dir = "server"`, and `[run]` has `args =
 
 ## Bring an older Blood repo to it
 
-- [ ] one package has a `main`; the commands of the client program are own commands of the service
+- [ ] split into `server/` (the `<svc>` program: server and command line) and `ui/` (the `<svc>_ui` window), with no window code in `server/`; check with `otool -L` / `ldd`
+- [ ] the commands of a client program are commands of `<svc>`; the client program is gone
 - [ ] the library `command_line` comes from `blood_lib` (/skill:blood_lib), and `main` calls `command_line.standard(..)` first. A copied `command_line.blood` is gone
 - [ ] hero_proc runs `<name> --server`, registered by the program itself
 - [ ] name and data folder are no arguments any more. A test that needs another name gets a build of its own, or a variable that only the test sets

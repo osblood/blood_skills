@@ -2,6 +2,8 @@
 
 A program made with Blood's `ui` toolkit is native: there is no page for a browser to open. The MCP server `blood_ui` gives you the same as a browser tool does, and needs no screen.
 
+This is the live window. For unit tests that click, and for pictures and replayed scripts without a server, see /skill:blood_ui_testing.
+
 For an `.hview` app in Hero Navigator use /skill:hero_navigator_debug, for a web page /skill:hero_browser.
 
 ## Are the tools there?

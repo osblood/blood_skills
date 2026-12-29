@@ -4,12 +4,12 @@ BLOOD_LIB := ../blood_lib
 WALK    := target/notes
 
 .DEFAULT_GOAL := help
-.PHONY: help test test-skills test-lessons test-notes test-template test-window install uninstall blood push
+.PHONY: help test test-skills test-lessons test-notes test-template test-window test-ui install uninstall blood push
 
 help: ## Show this list
 	@awk '/^[a-z-]+:.*## / {n = $$1; sub(/:.*/, "", n); d = $$0; sub(/.*## /, "", d); printf "  make %-14s %s\n", n, d}' $(MAKEFILE_LIST)
 
-test: test-skills test-lessons test-notes test-template test-window ## Is what the skills say still true?
+test: test-skills test-lessons test-notes test-template test-window test-ui ## Is what the skills say still true?
 
 test-skills: ## Their form, and whether what they name is there
 	@scripts/skills.py check
@@ -40,6 +40,14 @@ test-window: ## A window from blood_ui_debug: made, built and used. Needs `make 
 	@$(MAKE) --no-print-directory -C target/window BLOOD_LIB=$(abspath $(BLOOD_LIB))
 	skills/blood_ui_debug/examples/greeter_test.py target/window/target/greeter
 	target/window/target/greeter --start --debug test_greeter_skill && target/window/target/greeter --stop --debug test_greeter_skill
+
+test-ui: ## The example of blood_ui_testing: harness, pictures and the live window. Needs `make mcp` in blood_lib
+	@mkdir -p target/counter
+	@cp -r skills/blood_ui_testing/examples/counter/. target/counter/
+	@$(BLOOD_LIB)/scripts/use.sh target/counter
+	cd target/counter && blood pkg lock && blood --all-errors check
+	cd target/counter && { blood test --guard app & t=$$!; $(abspath $(BLOOD_LIB))/scripts/build_window.py counter.main target/counter; b=$$?; wait $$t && exit $$b; }
+	skills/blood_ui_testing/examples/counter_test.py target/counter/target/counter target/counter/click.json target/counter/target/snaps
 
 install: test-skills ## Install the skills for Claude Code on this machine
 	@scripts/skills.py install

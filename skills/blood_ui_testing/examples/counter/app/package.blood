@@ -1,0 +1,15 @@
+/// `counter`: a window that is tested in three ways: harness, capture and live.
+Package {
+    name: "counter"
+    entry: "counter.main"
+    ffi: .Some { value: Ffi { symbols: [] } }
+    deps: [
+        Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
+        Dep { name: "poraui.theme" }
+        Dep { name: "poraui" }
+        Dep { name: "poraui.scene" }
+        Dep { name: "poraui.capture", allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "command_line", source: .Path { path: "../lib/command_line" } }
+        Dep { name: "ui_debug", source: .Path { path: "../lib/ui_debug" }, allow_ffi: true }
+    ]
+}

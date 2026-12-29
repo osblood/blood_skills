@@ -53,7 +53,7 @@ Through the program `hero_proc`: `service add`, `service add-job`, `start`, `sto
 
 Rust will do this with one call on `rpc_bin.sock` of hero_proc, `service_quick_submit`. Blood can do that too when the contract of hero_proc is generated for it; the words stay the same.
 
-- **Its name in hero_proc is the name of the program file**: `hboard_server`, not `blood_whiteboard`. The socket has the name of the service. An entry with the name of the service is from before; `--start`, `--restart`, `--stop` and `--delete` take it away.
+- **Its name in hero_proc is the name of the program file**: `hboard`, not `hboard_server` and not `blood_whiteboard`. The socket has the name of the service. An entry with the name of the service is from before; `--start`, `--restart`, `--stop` and `--delete` take it away.
 - hero_proc restarts it after a failure, not after a clean stop.
 - **When hero_proc does not answer, the program goes in `screen`**, and `--status` says so. It is then not started again after a failure or a reboot. `screen -r blood.NAME` shows it, its log is `$PATH_VAR/command_line/NAME.log`. `--start --screen` does this in any case.
 - A program in screen stays there until `--restart`, also when hero_proc is back.

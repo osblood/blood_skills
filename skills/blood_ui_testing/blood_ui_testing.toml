@@ -1,0 +1,16 @@
+description = "Test the user interface of a Blood program in three layers: the harness (clicks and keys in unit tests, no window), headless capture (PNG, replayed scripts, contact strips, video, frame traces) and the live window through `--debug`. Which one to use, how to put them in a program, and how to find out why a test fails."
+technology = ["blood", "python"]
+links = ["blood", "blood_use", "blood_lib", "blood_hero_ui", "blood_ui_debug", "blood_one_binary", "hero_ui_usability"]
+tags = ["ui", "testing", "build"]
+purposes = [
+    "Decide how to test a change in a Blood window: harness, capture or live.",
+    "Write a unit test that clicks, types and reads a Blood user interface without a window.",
+    "Take a PNG of a named scene in light and dark, without a screen.",
+    "Replay clicks and keys from a JSON script and look at the result as a strip or a video.",
+    "Check that a drawing is the same in every frame after a change.",
+    "Measure the time and allocations of each frame of an animation.",
+    "Give a program scenes, so that every state can be shown at once.",
+    "Make one program that a person, a picture and a test can all open.",
+    "Test a live window from a Python script, with the real service behind it.",
+    "Find the key path of a control that a test cannot click.",
+]

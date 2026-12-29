@@ -18,9 +18,20 @@ blood pkg lock                     # after a change of dependencies
 ```
 workspace.blood      toolchain: "0.0.26", members: [...]
 package.lock         in git
-core/package.blood   makes the folder a package
-core/x.blood         core/x_tests.blood
+app/                 a program: a package with a `main`. Or server/ and ui/: /skill:blood_one_binary
+lib/                 all libraries, and nothing else
+lib/core/package.blood   makes the folder a package
+lib/core/x.blood         lib/core/x_tests.blood
+lib.own              which libraries in lib/ are written here
 ```
+
+**Best practice: every library is in `lib/<name>`, and the programs use them.**
+
+- A package without a `main` is a library, and goes in `lib/`: not in the root of the repo, not in `vendor/` or `packages/`.
+- A program holds what belongs to that program only: its `main`, its arguments, its window. What a second program could use, or what can be tested without it, is a library.
+- A program names a library in its `deps`: `Dep { name: "books", source: .Path { path: "../lib/books" }, caps: [.Fs] }`. Libraries never depend on a program.
+- Libraries of the repo itself are in Git and in `lib.own`; the shared ones are brought by `make libs`. How: /skill:blood_lib, *Libraries of your own repo*.
+- `blood_navigator` is an example: `app/`, and eight libraries of its own in `lib/`.
 
 - **There are no imports.** A name is its namespace and its name: `foundry.Repo.open`.
 - A file says `namespace NAME` at its top. Files of one package may share one.
