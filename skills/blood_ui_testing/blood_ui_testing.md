@@ -95,7 +95,9 @@ with Ui() as ui:
     finally: ui("ui_stop", window="test_mine")
 ```
 
-Larger ones to learn from, in `blood_navigator/examples/test`: `tour_test.py` opens every page and looks for faults, `walk_test.py` walks over them, `use_test.py` does the work of a person, and `screen.py` is what they share.
+Larger ones to learn from, in `blood_navigator/examples/test`: `tour_test.py` opens every page and looks for faults, `walk_test.py` walks over them, `use_test.py` does the work of a person, `apps_test.py` fills in forms and reads books, and `screen.py` is what they share.
+
+**A happ (`happs2/`) is checked first without a window**: `hnav --check FOLDER...` says `file:line what` for each component, property, event or slot that does not exist. It cannot see a value of the wrong kind or a press that does nothing: only looking and pressing finds those.
 
 ## One program with all three
 
