@@ -16,7 +16,7 @@ The words and exit codes are those of every Hero program, so people and `lab` ne
 | `--delete` | stops it and takes it out of hero_proc. Data and program stay |
 | `--health` | asks the running service |
 | `--version`, `--info` | name, version, commit |
-| `--meta` | which schemas, happs and flows are in the program, as JSON. Without any it says so, and gives 1 |
+| `--meta` | which schemas, happs, happs2 and flows are in the program, as JSON. Without any it says so, and gives 1 |
 
 | `--debug [NAME] [--visible]` | only when the program has a window: tests and agents can see and use it. Goes with `--start`, `--stop`, `--restart`, `--status`, `--logs`, `--delete`, or alone. See /skill:blood_ui_debug |
 

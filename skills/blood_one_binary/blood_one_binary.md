@@ -29,6 +29,7 @@ services/<name>/
 ├── service.otoml        name, title, what it needs
 ├── oschemas/<domain>/   what can be called: *.oschema, intent.otoml
 ├── happs/<happ>/        the screens: happ.otoml, views/, widgets/, assets/
+├── happs2/<happ>/       the screens for the Blood Navigator (hnav), in the same form
 ├── flows/<flow>/        the flows: flow.otoml, <flow>.hflow
 ├── oschema              a link to oschemas, only for the router of today. Not packed
 └── docs/                not packed
