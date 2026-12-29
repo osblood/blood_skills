@@ -1,0 +1,12 @@
+description = "Canonical binary and app names (`h*` naming scheme) for all Blood Hero repositories on Forge (`blood_code/*`), their entry points, and `make install` targets."
+technology = ["blood"]
+links = ["blood_makefile", "blood_one_binary", "blood_hero_ui", "blood_service", "naming_convention"]
+tags = ["core", "build", "tool", "ui"]
+
+purposes = [
+ "Look up the canonical installed binary name (`hnav`, `hoffice`, `hbiz`, `hchat`, `hmail`, `hcal`, `hcontacts`, `hplanner`, `hlab`, `hcode`, `hfoundry`, `hboard`, `hpub`, `hoschema`) for any Blood repository.",
+ "See which `blood_code/*` repositories on Forge ship binaries versus libraries or documentation.",
+ "Map each installed `~/hero/bin/h*` binary to its repository, Blood entry point, and role (desktop window, service server, or CLI).",
+ "Follow the standard `h<short>` naming convention when adding `make install` or a new Blood desktop app or CLI.",
+ "Keep external app launchers and `Makefile` install targets consistent across the Blood ecosystem.",
+]
