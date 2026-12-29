@@ -28,7 +28,7 @@ A service that runs under another name than its contract, such as blood_planner 
 
 ## What goes in
 
-From `services/<name>/`: `service.otoml`, `oschemas/`, `happs/` and `flows/`. Not `docs/`, no hidden files. **A link inside those parts is an error**: copy the files.
+From `services/<name>/`: `service.otoml`, `oschemas/`, `happs/`, `happs2/` and `flows/`. Not `docs/`, no hidden files. **A link inside those parts is an error**: copy the files.
 
 | Part | Form |
 |---|---|
