@@ -8,6 +8,7 @@ What an agent has to know to work with the language Blood in Hero.
 | [blood_install](skills/blood_install/blood_install.md) | install Blood at our version |
 | [blood_use](skills/blood_use/blood_use.md) | write, check, test and build; what goes wrong |
 | [blood_lib](skills/blood_lib/blood_lib.md) | the shared libraries: use, change and add one, choose a branch or commit, move away from `vendor/` |
+| [blood_packages](skills/blood_packages/blood_packages.md) | Blood package management (`blood pkg`, `pkg/`, `package.blood`, `workspace.blood`, `grants`, publishing, and `lib/` mirroring) |
 | [blood_oschema](skills/blood_oschema/blood_oschema.md) | make a service from an oschema, and call one |
 | [blood_service](skills/blood_service/blood_service.md) | a whole Hero service that callers cannot tell from a Rust one: template, stored rows, what is missing |
 | [blood_one_binary](skills/blood_one_binary/blood_one_binary.md) | what is in `services/`, what is embedded, `--server`, `--start`, `--stop`. Counterpart of `one_binary` in hero_skills |
