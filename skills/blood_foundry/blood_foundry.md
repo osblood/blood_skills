@@ -15,10 +15,10 @@ make            # all targets
 
 ```bash
 export PATH=$HOME/hero/bin:$PATH
-blood_foundry_client blood_foundry create notes
-blood_foundry_client blood_foundry put notes a.md "hello"
-blood_foundry_client blood_foundry cat notes a.md
-blood_foundry_client blood_foundry log notes
+hfoundry_client blood_foundry create notes
+hfoundry_client blood_foundry put notes a.md "hello"
+hfoundry_client blood_foundry cat notes a.md
+hfoundry_client blood_foundry log notes
 ```
 
 ## From Blood
