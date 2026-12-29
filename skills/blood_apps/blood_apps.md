@@ -18,6 +18,7 @@ See `/skill:blood_makefile` for the standard `Makefile` (`make install`) and `/s
 | `blood_foundry` | **`hfoundry`**<br>**`hfoundry_app`**<br>**`hfoundry_client`** | `foundry_server.main`<br>`foundry_app.main`<br>`foundry_client.main` | Hero Foundry SQLite-backed repository server, desktop window, and CLI client |
 | `blood_whiteboard` | **`hboard`**<br>**`hboard_server`** | `whiteboard_app.main`<br>`whiteboard.main` | Collaborative whiteboards: items, connectors, comments, votes, and versions (desktop app & service) |
 | `blood_publisher` | **`hpub`** | `publisher.main` | Book discovery and live web publisher service & CLI |
+| `blood_buildmaster` | **`blood_buildmaster`** (no short name yet) | `buildmaster.main` | Build master: builds Blood programs and books here, Rust on a builder, and tries a result in a container |
 | `blood_oschema` | **`hoschema`** | `oschema.main` | OSchema-to-Blood code, client, and server generator CLI |
 
 > **Single-binary services:** When a repository ships a single unified binary (combining server, CLI, and/or UI per `/skill:blood_one_binary`), it uses the primary short name (`hnav`, `hoffice`, `hbiz`, `hplanner`, `hcode`, `hboard`, `hpub`, `hlab`). When a repository builds separate server and desktop/CLI executables, the primary user-facing name goes to the main entry point (or the service for multi-window suites like `blood_communicator` -> `hcommunicator` + `hchat`/`hmail`/`hcal`/`hcontacts`).
