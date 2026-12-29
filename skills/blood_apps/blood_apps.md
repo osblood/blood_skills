@@ -13,7 +13,7 @@ See `/skill:blood_makefile` for the standard `Makefile` (`make install`) and `/s
 | `blood_business` | **`hbiz`**<br>**`hbiz_server`** | `business_app.main`<br>`biz.main` | Business CRM, deals, contracts, books, people, and invoices (desktop app & service) |
 | `blood_communicator` | **`hcommunicator`**<br>**`hchat`**<br>**`hmail`**<br>**`hcal`**<br>**`hcontacts`** | `comm.main`<br>`chat_app.main`<br>`mail_app.main`<br>`calendar_app.main`<br>`contacts_app.main` | Personal communications service (`hcommunicator`) and four native desktop windows: chat, mail, calendar, and contacts |
 | `blood_planner` | **`hplanner`**<br>**`hplanner_server`** | `planner_app.main`<br>`planner.main` | Projects, boards, plans, money, and time (desktop app & service) |
-| `blood_lab` | **`hlab`** | `lab.main` | Hero Lab workstation CLI in Blood |
+| `blood_lab` | **`hlab`**<br>**`hlab_app`** | `lab.main`<br>`lab_app.main` | Hero Lab workstation CLI (`hlab`) and desktop window (`hlab_app`) in Blood |
 | `blood_code` | **`hcode`**<br>**`hcode_server`** | `code_app.main`<br>`workbench.main` | Hero Code workbench: repos, files, changes, jobs, and skills (desktop app & service) |
 | `blood_foundry` | **`hfoundry`**<br>**`hfoundry_app`**<br>**`hfoundry_client`** | `foundry_server.main`<br>`foundry_app.main`<br>`foundry_client.main` | Hero Foundry SQLite-backed repository server, desktop window, and CLI client |
 | `blood_whiteboard` | **`hboard`**<br>**`hboard_server`** | `whiteboard_app.main`<br>`whiteboard.main` | Collaborative whiteboards: items, connectors, comments, votes, and versions (desktop app & service) |
