@@ -1,4 +1,4 @@
-# Blood Packages, Libraries, and `pkg/`
+# Blood Packages and Libraries
 
 Blood has built-in package management (`blood pkg`, `package.blood`, `workspace.blood`, `package.lock`) with **no central registry** and **capability-checked dependencies**.
 
@@ -9,14 +9,14 @@ Blood has built-in package management (`blood pkg`, `package.blood`, `workspace.
 | build a Hero service or standard Makefile | /skill:blood_service and /skill:blood_makefile |
 | inspect the compiler's own up-to-date package guide | `blood guide packages` |
 
-## 1. Where Libraries Live (`pkg/` vs Top-Level vs `lib/`)
+## 1. Where Libraries Live: always in `lib/`
 
 Choose the folder by **who uses the library**:
 
 | Scope | Where to put it | In Git? | Notes |
 |---|---|---|---|
-| **Only this repo** (Hero convention) | Flat top-level folders (`core/`, `engine/`, `server/`, `cli/`, `desktop/`) or **`pkg/<name>/`** | Yes | Hero `blood_*` repos mostly use flat top-level dirs (`blood_foundry`, `blood_office`, `blood_doc_generator`); official Blood (`anomalyco/blood`) uses `pkg/<name>/` (`members: ["app", "pkg/*"]`). Pick one style per repo and stay consistent. |
-| **Shared by 2+ Hero repos** | `~/hero/code/blood_lib/lib/<name>` | In `blood_lib`, **mirrored** (gitignored) into each consumer's `lib/` | `make libs` mirrors only the `lib/<name>` entries named in `workspace.blood` (`/skill:blood_lib`). Never edit a consumer repo's `lib/` directly. |
+| **Only this repo** | **`lib/<name>/`**, named in `lib.own` | Yes | Never in the root of the repo, `pkg/`, `packages/` or `vendor/`. In the root are only the programs (`server/`, `ui/`, `app/`, `bin/`), and they use the libraries. How: /skill:blood_lib, *Libraries of your own repo*. (Blood itself, `anomalyco/blood`, uses `pkg/<name>/`; we do not.) |
+| **Shared by 2+ Hero repos** | `~/hero/code/blood_lib/lib/<name>` | In `blood_lib`, **mirrored** (gitignored) into each consumer's `lib/` | `make libs` mirrors only the `lib/<name>` entries named in `workspace.blood` (`/skill:blood_lib`). Never edit the mirror in a consumer repo. |
 | **First-party Blood std/pkg library** | `Dep { name: "http", source: .Blood }` | Only `package.blood` + `package.lock` | Fetched from `anomalyco/blood`'s `pkg/` at the compiler's `vX.Y.Z` tag and cached in `~/.cache/blood/v1/pkgs`. |
 | **Public third-party Git library** | `Dep { name: "foo", source: .Git { url: "...", tag: "v0.1.0", path: "..." } }` | Only `package.blood` + `package.lock` | Pinned by commit + BLAKE3 hash in `package.lock`. |
 | **Private Forgejo library** | Mirror via `blood_lib/scripts/use.sh` into `lib/<name>` | Mirror is gitignored | `blood pkg lock` does not authenticate against private Forgejo orgs (such as `blood_code/*`). Example: `blood_code/poraui` is mirrored into `lib/poraui_*` and `lib/hero_*` by `blood_lib`. |
@@ -32,7 +32,7 @@ Workspace {
     toolchain: "0.0.26"
     members: [
         "bin",
-        "pkg/*",
+        "lib/my_core",
         "lib/rpcbin",
         "lib/command_line",
     ]
@@ -118,7 +118,7 @@ Blood checks capabilities across the whole dependency graph:
 blood pkg search [QUERY]               # browse built-in first-party Blood packages offline
 blood pkg add toml                     # add a first-party .Blood package to package.blood
 blood pkg add github:owner/repo@v0.1.0 # add a public Git package by tag or 40-hex SHA
-blood pkg add ../pkg/core              # add a local workspace member
+blood pkg add ../lib/core              # add a local workspace member
 blood pkg remove NAME [--test]         # remove a dep and prune unused grants
 blood pkg lock [--offline]             # resolve and pin all deps (BLAKE3 hashes) in package.lock
 blood pkg fetch [--offline]            # populate local cache from package.lock
@@ -151,4 +151,4 @@ Blood libraries are published directly via Git — no registry upload step:
 | `exceeds its package.blood edge: transitive dep ... requires caps` | Missing transitive `Grant` or `Dep.caps` | Copy the printed `Grant { via: [...], caps: [...] }` into `workspace.blood` and re-run `blood pkg lock` |
 | `exceeds its package.blood edge: the ref pin (expected refs/tags/v0.0.26)` | `package.lock` still pinned to an older Blood toolchain tag | Run `blood pkg update` (or `blood pkg lock`) |
 | `std.sys.Host is the whole machine, and only a program root grants it` | Another workspace member lists this package in `deps` | Move `pub fn main()` into a leaf `bin/` package and change the library function to `needs { std.sys.Host, ... }` |
-| `member ... is not inside the checkout` | `workspace.blood` references `../other_repo` or a symlink | Keep local packages inside the repo (`pkg/` or top-level) or mirror via `blood_lib` (`lib/`) |
+| `member ... is not inside the checkout` | `workspace.blood` references `../other_repo` or a symlink | Keep local packages inside the repo (`lib/`) or mirror via `blood_lib` (`lib/`) |

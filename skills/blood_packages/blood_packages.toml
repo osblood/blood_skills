@@ -1,14 +1,14 @@
-description = "How to organize, add, lock, share, and publish Blood libraries and packages (pkg/, package.blood, workspace.blood, package.lock, blood pkg, capability grants, and Hero's lib/ mirror). Read before creating a library, adding dependencies, structuring a multi-package workspace, or fixing undeclared_dep / grant / lock errors."
+description = "How to organize, add, lock, share, and publish Blood libraries and packages (lib/, package.blood, workspace.blood, package.lock, blood pkg, capability grants, and Hero's lib/ mirror). Read before creating a library, adding dependencies, structuring a multi-package workspace, or fixing undeclared_dep / grant / lock errors."
 technology = ["blood", "bash"]
 links = ["blood", "blood_use", "blood_lib", "blood_service", "blood_makefile"]
 tags = ["build", "core", "git", "security"]
 
 purposes = [
-    "Structure a multi-package Blood workspace (flat dirs, pkg/*, and Hero's mirrored lib/).",
+    "Structure a multi-package Blood workspace (programs in the root, all libraries in lib/).",
     "Add first-party (.Blood), Git (.Git), and local workspace dependencies with blood pkg.",
     "Approve host capabilities (caps), FFI (allow_ffi), and transitive grants in workspace.blood.",
     "Keep library packages separate from program roots so std.sys.Host compiles under Blood 0.0.26+.",
-    "Decide when code belongs in the repo (pkg/ or flat dirs) versus blood_lib.",
+    "Decide when code belongs in the repo (lib/, named in lib.own) versus blood_lib.",
     "Handle private Forgejo libraries cleanly without breaking unauthenticated blood pkg lock.",
     "Upgrade package.lock cleanly across Blood toolchain releases.",
     "Publish a standalone Blood library via Git tags without a central registry.",
