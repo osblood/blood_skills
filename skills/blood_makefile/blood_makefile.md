@@ -62,9 +62,12 @@ test-compat-big: ## With very large files (slow)
 |---|---|
 | `NAME` | the first folder in `services/`. Set it when that is a contract of a Rust service |
 | `DIR`, `PKG` | `server`, and the name in its `package.blood` |
+| `ROOT` | `$(PKG)`. Set when the binary entry package (`$(ROOT).main`) is separate from `$(PKG)` (for example `blood_lab`: `PKG = lab`, `ROOT = lab_bin`) |
 | `CONTRACT` | `NAME`. The folder in `services/`, when that has the name of the Rust service: `blood_planner` has `CONTRACT = hero_planner` |
 | `SCHEMAS` | `services/<CONTRACT>/oschemas` |
 | `INTEGRATION_CMD`, `COMPAT_CMD` | the two `run.sh` above, when they are there |
+
+Window binaries in `repo.mk` (the `ui` / `app` targets) must call `$(BLOOD_LIB)/scripts/build_window.py <pkg>.main target/<bin>` instead of `$(BLOOD) build` directly so builds work identically on macOS and Linux.
 
 ## Rules
 
