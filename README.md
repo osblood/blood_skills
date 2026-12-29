@@ -12,6 +12,7 @@ What an agent has to know to work with the language Blood in Hero.
 | [blood_service](skills/blood_service/blood_service.md) | a whole Hero service that callers cannot tell from a Rust one: template, stored rows, what is missing |
 | [blood_one_binary](skills/blood_one_binary/blood_one_binary.md) | what is in `services/`, what is embedded, `--server`, `--start`, `--stop`. Counterpart of `one_binary` in hero_skills |
 | [blood_makefile](skills/blood_makefile/blood_makefile.md) | the standard Makefile. Counterpart of `one_binary_makefile` |
+| [blood_hero_ui](skills/blood_hero_ui/blood_hero_ui.md) | build native GPU desktop UIs in Blood with BloodHeroUI / PoraUI (`poraui.*`) |
 | [blood_ui_debug](skills/blood_ui_debug/blood_ui_debug.md) | see and use a Blood window as you would a web page, and make a program testable |
 | [blood_foundry](skills/blood_foundry/blood_foundry.md) | run and use the Foundry server in Blood |
 
@@ -19,4 +20,4 @@ What is the same for Rust and Blood (oschema, intent, hview, hflow, sockets) is 
 
 `make test` compiles and runs the examples, so a skill that is no longer true shows. It needs Blood, a hero_router that runs, and beside this repo `blood_lib`, and `blood_oschema` with its generator built; for the window also `blood_office`, after `make mcp` there.
 
-Each skill is a folder with `NAME.md` and `NAME.toml`, as in `hero_skills`. `lab skills sync` does not take them from here: use `make install`. It makes links in `~/.claude/skills`, because `lab skills sync` removes folders there that it does not know, and leaves links alone.
+Each skill is a folder with `NAME.md` and `NAME.toml`, as in `hero_skills`, with `skills/.collection_skills` marking the collection. `lab skills sync` syncs them alongside `hero_skills` into `~/.claude/skills` and `~/.gemini/config/skills`. `make install` (`scripts/skills.py`) stays as a standalone fallback when `lab` is not installed (`make uninstall` removes its old links).

@@ -1,5 +1,5 @@
 description = "Make a Hero service in the language Blood that callers cannot tell from a Rust one: the same oschemas, wire, method ids, sessions, stored file and command line. With a template that builds and runs, and what a Blood service cannot do yet."
-technology = ["rpc", "hero_proc", "hero_router"]
+technology = ["blood", "rpc", "hero_proc", "hero_router"]
 links = ["blood", "blood_use", "blood_install", "blood_oschema", "blood_one_binary", "blood_makefile", "oschema", "oschema_intent", "one_binary"]
 tags = ["core", "build"]
 

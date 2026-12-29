@@ -1,4 +1,5 @@
 description = "See and use the window of a program written in Blood with its `ui` toolkit, as you would a web page: screenshots, elements as text, clicks, keys and layout checks through the MCP server `blood_ui`, without a screen. Also how to make a program testable."
+technology = ["blood"]
 links = ["blood", "blood_lib", "blood_use", "blood_install", "hero_proc_cmd", "hero_navigator_debug", "hero_browser"]
 tags = ["ui", "testing", "tool", "agent"]
 purposes = [

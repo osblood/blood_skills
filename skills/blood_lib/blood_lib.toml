@@ -1,5 +1,5 @@
 description = "The shared Blood libraries (rpcbin, store, command_line, ui_debug and others) in the one repo blood_lib: how a repo uses them by the relative path ../blood_lib through lib.mk, chooses a branch or commit, changes or adds a library, and moves away from copies in vendor/. Read it before you touch lib/, vendor/ or a dependency of a Blood repo."
-technology = ["bash"]
+technology = ["blood", "bash"]
 links = ["blood", "blood_use", "blood_makefile", "blood_service"]
 tags = ["build", "git"]
 

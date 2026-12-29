@@ -1,0 +1,16 @@
+description = "Build native GPU desktop UIs in Blood with BloodHeroUI (published upstream as PoraUI, `poraui.*`, at https://porabuild.com/bloodheroui/llms.txt): `package.blood` setup, Elm-style `Model`/`draw`/`on` architecture, themes, 82 components, charts, and workflow verification."
+technology = ["blood"]
+links = ["blood", "blood_use", "blood_install", "blood_ui_debug", "blood_lib"]
+tags = ["ui", "core", "testing", "build"]
+
+purposes = [
+    "Build a native desktop UI app in Blood using BloodHeroUI / PoraUI (`poraui.*`).",
+    "Configure `package.blood` with `ui`, `ui.app`, `poraui.core`, `poraui.theme`, and `poraui` dependencies.",
+    "Structure a Blood UI using the Elm-style `Model`, `Msg`, `draw`, and `on` loop with `provide { ui.WindowHost }`.",
+    "Resolve themes (`Theme.light()`, `Theme.dark()`, `Theme.skin`) and semantic colors (`poraui.core.Color`, `poraui.ink`).",
+    "Use display, button, form, overlay, color, date, and chart components with stable element keys.",
+    "Manage filterable/sortable tables and lists with `poraui.Collection` and `poraui.ListEvent`.",
+    "Look up exact offline component signatures with `blood map --sig --docs 'poraui.*'` and `blood show --docs`.",
+    "Test UI interactions without a display using `poraui.scene.Harness` (`redraw`, `speak`, `click`).",
+    "Capture native screenshots with `poraui.capture` (`--scene`, `--theme`, `--snap`) or verify live windows with `/skill:blood_ui_debug`.",
+]

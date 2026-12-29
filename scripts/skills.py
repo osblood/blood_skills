@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Checks and installs the skills of this repo, in the form `lab skills sync` gives those of hero_skills.
+"""Checks and (as a standalone fallback without `lab`) installs the skills of this repo.
 
     skills.py check | install | uninstall
 
-A skill is written to $PATH_VAR/blood_skills/<name>, with a link to it in ~/.claude/skills: `lab skills
-sync` removes folders it does not know there, and leaves links alone.
+Normally `lab skills sync` installs `blood_skills` alongside `hero_skills` into
+`~/.claude/skills` and `~/.gemini/config/skills`. `install` here is a fallback
+that writes to `$PATH_VAR/blood_skills/<name>` with a link in `~/.claude/skills`.
 """
 import json, os, re, shutil, sys
 from pathlib import Path

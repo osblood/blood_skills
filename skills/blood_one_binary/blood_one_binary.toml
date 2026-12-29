@@ -1,5 +1,5 @@
 description = "The one-binary model for a Hero service in Blood: what stands in services/<name>/, what is embedded in the program, the standard commands it must have (--server, --start, --stop, ...), and what of it works in Blood today. Counterpart of one_binary in hero_skills."
-technology = ["rpc", "toml", "hero_proc"]
+technology = ["blood", "rpc", "toml", "hero_proc"]
 links = ["blood", "blood_service", "blood_makefile", "one_binary"]
 tags = ["core", "build"]
 

@@ -59,7 +59,7 @@ The question `META` (kind `0x26`) and one byte. The answer is a binary message l
 | `oschema docs` in blood_oschema | the OpenRPC documents, with `x-hero-intent` from `intent.otoml` |
 | `oschema meta` | writes `gen/carried.*`: the bytes, a C file with `.incbin`, and `carried()` |
 
-Blood 0.0.25 cannot read a file while it compiles, and C can. Bytes behind the finished program also work on Linux, but fall outside the signature on a Mac.
+Blood 0.0.26 cannot read a file while it compiles, and C can. Bytes behind the finished program also work on Linux, but fall outside the signature on a Mac.
 
 A wrong `intent.otoml` stops nothing: then no intents are used, and `make gen` prints a warning.
 

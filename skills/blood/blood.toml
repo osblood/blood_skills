@@ -1,4 +1,5 @@
 description = "Write, test and ship Blood code, or work on the Blood compiler. Use when a task touches `.blood` files, a `package.blood` or `workspace.blood`, a Blood store directory, `@derive`, or a Blood diagnostic that needs decoding."
+technology = ["blood"]
 links = ["blood_use", "blood_install", "blood_service", "blood_one_binary", "blood_makefile"]
 tags = ["core", "build"]
 

@@ -16,7 +16,7 @@ blood pkg lock                     # after a change of dependencies
 ## A repo
 
 ```
-workspace.blood      toolchain: "0.0.25", members: [...]
+workspace.blood      toolchain: "0.0.26", members: [...]
 package.lock         in git
 core/package.blood   makes the folder a package
 core/x.blood         core/x_tests.blood

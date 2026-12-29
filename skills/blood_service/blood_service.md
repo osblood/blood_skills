@@ -29,7 +29,7 @@ make test-integration
 
 This is a whole service: one stored type, one method of its own, all standard commands. Files that are in the folder already are kept. Then replace the schema in `services/<name>/oschemas/` by yours, and let `make gen` say what to add.
 
-It needs Blood 0.0.25 (/skill:blood_install), the checkouts `blood_oschema` and `blood_lib` beside it, and hero_proc and hero_router running.
+It needs Blood 0.0.26 (/skill:blood_install), the checkouts `blood_oschema` and `blood_lib` beside it, and hero_proc and hero_router running.
 
 ## The repo
 
