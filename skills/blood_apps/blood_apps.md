@@ -19,7 +19,7 @@ See `/skill:blood_makefile` for the standard `Makefile` (`make install`) and `/s
 | `blood_whiteboard` | **`hboard`**<br>**`hboard_ui`** | `whiteboard.main`<br>`hboard_ui.main` | Collaborative whiteboards: items, connectors, comments, votes, and versions (service & window) |
 | `blood_publisher` | **`hpub`** | `publisher.main` | Book discovery and live web publisher service & CLI |
 | `blood_buildmaster` | **`blood_buildmaster`** (no short name yet) | `buildmaster.main` | Build master: builds Blood programs and books here, Rust on a builder, and tries a result in a container |
-| `blood_doc_generator` | **`blood_doc_generator`** (no short name yet) | `docserver.main` | Books from folders of Markdown: the port of `hero_doc_generator` |
+| `blood_doc_generator` | **`hdocs2`**<br>**`hdocs2_ui`** | `docserver.main`<br>`hdocs2_ui.main` | Books from folders of Markdown, the port of `hero_doc_generator` (`hdocs`): service & command line, and a window that shows books |
 | `blood_oschema` | **`hoschema`** | `oschema.main` | OSchema-to-Blood code, client, and server generator CLI |
 
 > **The service has the plain name, the window has `_ui`:** `hboard` is the server and the command line, `hboard_ui` is the window. **Never `_server`, `_app` or `_client`**, not for the file and not in hero_proc. Why there are two: /skill:blood_one_binary. A repo with one program uses the plain name (`hnav`, `hpub`). `blood_communicator` has a window for each of its parts: `hchat`, `hmail`, `hcal`, `hcontacts`.
