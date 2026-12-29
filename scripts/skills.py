@@ -6,8 +6,15 @@
 A skill is written to $PATH_VAR/blood_skills/<name>, with a link to it in ~/.claude/skills: `lab skills
 sync` removes folders it does not know there, and leaves links alone.
 """
-import json, os, re, shutil, sys, tomllib
+import json, os, re, shutil, sys
 from pathlib import Path
+
+try: import tomllib
+except ModuleNotFoundError:
+    # The python3 of macOS is 3.9, and tomllib came with 3.11: go on with a newer one, when it is there.
+    newer = next((p for n in range(20, 10, -1) for d in ("", "/opt/homebrew/bin/", "/usr/local/bin/") if (p := shutil.which(f"{d}python3.{n}"))), None)
+    if not newer: sys.exit("this needs Python 3.11 or newer: brew install python")
+    os.execv(newer, [newer, *sys.argv])
 
 ROOT = Path(__file__).resolve().parent.parent
 HOME = Path.home()

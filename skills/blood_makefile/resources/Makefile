@@ -1,4 +1,4 @@
-# Standard Makefile for a Hero service in Blood, version 5. `make` shows what it can do.
+# Standard Makefile for a Hero service in Blood, version 6. `make` shows what it can do.
 #
 # This file is THE SAME in every Blood repo: do not change it here. What is special for this repo
 # goes in repo.mk. Source: skill blood_makefile, blood_skills. The targets have the names of the
@@ -64,7 +64,8 @@ release: gen ## The one binary, optimized
 	@$(BLOOD) build $(PKG).main -o target/$(NAME)
 
 install: release ## Build and put it in ~/hero/bin
-	@install -D target/$(NAME) $(BIN)/$(NAME)
+	@# A new file, then a rename: macOS stops a program whose file is written over while it runs.
+	@mkdir -p $(BIN) && cp target/$(NAME) $(BIN)/$(NAME).new && mv -f $(BIN)/$(NAME).new $(BIN)/$(NAME)
 
 ##@ Check and test
 gen-check: libs ## Fails when gen/ or lib/ is not what it was made from
