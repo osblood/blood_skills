@@ -19,7 +19,7 @@ See `/skill:blood_makefile` for the standard `Makefile` (`make install`) and `/s
 | `blood_whiteboard` | **`hboard`**<br>**`hboard_ui`** | `whiteboard.main`<br>`hboard_ui.main` | Collaborative whiteboards: items, connectors, comments, votes, and versions (service & window) |
 | `blood_publisher` | **`hpub`** | `publisher.main` | Book discovery and live web publisher service & CLI |
 | `blood_buildmaster` | **`blood_buildmaster`** (no short name yet) | `buildmaster.main` | Build master: builds Blood programs and books here, Rust on a builder, and tries a result in a container |
-| `blood_doc_generator` | **`hdocs2`**<br>**`hdocs2_ui`** | `docserver.main`<br>`hdocs2_ui.main` | Books from folders of Markdown, the port of `hero_doc_generator` (`hdocs`): service & command line, and a window that shows books |
+| `blood_doc_generator` | **`hdocs`**<br>**`hdocs_ui`** | `docserver.main`<br>`hdocs_ui.main` | Books from folders of Markdown, the port of `hero_doc_generator` (`hdocs`): service & command line, and a window that shows books |
 | `blood_router` | **`hrouter`** | `router.main` | `hero_router` in Blood, under the name `blood_router`. Runs beside the Rust one and does not replace it yet |
 | `blood_reflex` | **`hreflex`** | `reflex.main` | `hero_reflex` in Blood, under the name `blood_reflex`. Not finished: do not run it in place of the Rust one |
 | `blood_oschema` | **`hoschema`** | `oschema.main` | OSchema-to-Blood code, client, and server generator CLI |
