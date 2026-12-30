@@ -119,6 +119,56 @@ In `package.blood`, `poraui.scene` needs no rights. `poraui.capture` needs `allo
 | `settle` gives false | something moves for ever, such as a loading sign. Use `frame(ns)` |
 | two traces differ | the scene uses the real time, chance or live data. Give these to the model |
 
+## 4-Stage Effect-Driven UI/UX Killer Flow
+
+For any screen that talks to an external process, network endpoint, or backend service, combine Blood's typed effects (`service` / `layer`) with the three test layers above. Live reference implementation: `blood_navigator` (`app/openrouter.blood`, `app/model.blood`, `app/app_tests.blood`, `Makefile` `ui-qa`).
+
+### Stage 1: Typed Effect Boundary (`Live` vs `Preview` / `Fault`)
+
+Put every external I/O call behind a `service` with a production `.Live` layer and deterministic in-memory `.Preview` / `.Fault` layers covering success, long stress payloads, auth errors, and timeouts:
+
+```blood
+@derive(Copy, Eq)
+pub enum ProviderScenario { Connected, Auth401, Timeout30s, LongReply }
+
+pub shareable service ProviderIo {
+    fn test_connection(cfg: Config) -> Answer
+    fn send_prompt(cfg: Config, prompt: str) -> Answer
+}
+
+pub layer ProviderIo.Live: ProviderIo needs { std.sys.Process } {
+    fn test_connection(cfg: Config) -> Answer { run_live_test(cfg) }
+    fn send_prompt(cfg: Config, prompt: str) -> Answer { run_live_prompt(cfg, prompt) }
+}
+
+pub layer ProviderIo.Preview(sc: ProviderScenario): ProviderIo {
+    fn test_connection(cfg: Config) -> Answer { preview_test(sc, cfg) }
+    fn send_prompt(cfg: Config, prompt: str) -> Answer { preview_prompt(sc, cfg, prompt) }
+}
+```
+
+### Stage 2: 4-State x Theme x Size Harness Matrix
+
+Drive the real `Model`, `draw`, and `on` in `hero.scene.Harness` across:
+- **4 UX states:** `empty` (unconfigured), `loading` (busy/spinner), `populated` / stress (`connected` + `long_reply`), and `error` (`401`, `timeout_30s`)
+- **2 themes:** `light` (`dark = false`) and `dark` (`dark = true`)
+- **2+ viewport sizes:** narrow (e.g. `900x700`) and desktop (`1280x820`)
+
+Assert BOTH `model` state AND `speak(path)` accessibility text, layout bounds via `find(path)`, keyboard navigation (`Ctrl+K`, `Escape`, `Tab`), and `settle(30)` on non-spinning states (`frame(ns)` while spinners run), swapping `provide { ProviderIo.Preview(...) }` and `provide { ProviderIo.Fault(...) }` with zero network or disk calls.
+
+### Stage 3: Headless Capture Strips + Vision UX Review
+
+Register a named scene for every UX state (`--list-scenes`), render `light` and `dark` PNGs plus `--frames N --strip` contact sheets into `target/snaps/`, verify every PNG is valid and non-empty (`make ui-qa`), and inspect the rendered PNGs/strips (manually or via a vision model) against this checklist:
+1. **Contrast:** labels, muted hints, status chips, and error/success badges remain legible in both `light` and `dark`.
+2. **Clipping:** long replies, error messages, and narrow-viewport cards wrap cleanly without truncated text.
+3. **Overlap:** buttons, spinners, badges, and overlays never collide.
+4. **Alignment:** card headers, inputs, and action rows align across columns and themes.
+5. **Empty and error clarity:** empty state shows clear next action; error state explains failure without leaking secrets.
+
+### Stage 4: Live `--debug` `ui_check` Smoke Gate
+
+Start the built binary under `--debug test_<name>` with `blood-ui-mcp`, drive the real window (`ui_click`, `ui_type`, `ui_wait`), resize across target viewports, and assert `"no faults" in ui("ui_check")` before landing.
+
 ## Rules
 
 1. **Every main workflow has a harness test:** the click, the key and the text.
