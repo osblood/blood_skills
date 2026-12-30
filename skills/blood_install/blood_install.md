@@ -1,6 +1,6 @@
 # Install Blood
 
-Our repos use **0.0.26**. Blood is pre-alpha: another version may not compile them, so never take "latest".
+Our repos use **0.0.28**. Blood is pre-alpha: another version may not compile them, so never take "latest".
 
 ## In one of our repos: `make setup`
 
@@ -11,7 +11,7 @@ What follows is by hand, for a machine without our repos.
 ## Is it there?
 
 ```bash
-~/.local/blood/blood --version     # blood 0.0.26 (...)
+~/.local/blood/blood --version     # blood 0.0.28 (...)
 ```
 
 ## Install
@@ -20,7 +20,7 @@ Needs Linux with glibc 2.27 or newer and Clang 16 or newer, or macOS 15 on Apple
 
 ```bash
 curl -fsSL https://blood-lang.org/install.sh -o blood_install.sh
-sh blood_install.sh --version 0.0.26       # checks the SHA-256, installs in ~/.blood
+sh blood_install.sh --version 0.0.28       # checks the SHA-256, installs in ~/.blood
 ls -d ~/.local/blood || ln -s ~/.blood/default ~/.local/blood
 export PATH=$HOME/.local/blood:$PATH
 blood --version
@@ -46,4 +46,4 @@ blood test && blood run
 
 ## A newer version for a repo
 
-Set `toolchain` in `workspace.blood`, read `~/.blood/default/share/migrations/UPGRADE.md`, and run all tests of the repo. Move `blood_lib` first, then `blood_oschema`: all others use both, and a repo with another version than `blood_lib` is refused.
+Set `toolchain` in `workspace.blood`, read `~/.blood/default/share/migrations/UPGRADE.md`, and run all tests of the repo. `blood_lib` serves both the version in its own `workspace.blood` and the one before (`BLOOD_BEFORE` in its `scripts/versions.sh`), so repos can move one by one: `blood_lib` first, then `blood_oschema`. What each move asks: /skill:blood_packages, *Upgrading a Repo*.

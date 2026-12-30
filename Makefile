@@ -18,7 +18,7 @@ test-lessons: ## The examples of blood_use
 	@mkdir -p target/lessons
 	@cp skills/blood_use/examples/lessons.blood target/lessons/
 	@printf 'Package { name: "lessons" }\n' > target/lessons/package.blood
-	@printf 'Workspace {\n    toolchain: "0.0.26"\n    members: ["."]\n}\n' > target/lessons/workspace.blood
+	@printf 'Workspace {\n    toolchain: "0.0.28"\n    members: ["."]\n}\n' > target/lessons/workspace.blood
 	cd target/lessons && blood --all-errors check && blood test
 
 test-notes: ## The steps of blood_oschema, with the real hero_router

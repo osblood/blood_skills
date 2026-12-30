@@ -84,7 +84,7 @@ A repo that has libraries in `lib/` in git already names them in `lib.own` first
 
 | It says | Do this |
 |---|---|
-| `this repo is for Blood  and blood_lib is for 0.0.26` | `workspace.blood` does not say its version: add `toolchain: "0.0.26"` |
+| `this repo is for Blood  and blood_lib is for 0.0.28` | `workspace.blood` does not say its version: add `toolchain: "0.0.28"` |
 | `member ... is not inside the checkout`, `is a symbolic link` | you named `../blood_lib` in `workspace.blood`; write `lib/<name>` |
 | a package `rpcbin` is not found, in a new checkout | you called `blood` before `make libs` |
 | `blood_lib has no lib/<name>` | another branch lies there, or the name is wrong: `git -C ../blood_lib branch --show-current` |
