@@ -26,7 +26,7 @@ A repo with a Makefile or script of its own must pass `meta` on with all its arg
 
 `<name> --meta` then shows the files. hero_router can call the service about a minute after it starts, without a checkout and without the build farm.
 
-A service that runs under another name than its contract, such as blood_planner with `services/hero_planner`, needs nothing special: the documents do not hold the name.
+A service that runs under another name than its contract, such as blood_business with `services/hero_business`, needs nothing special: the documents do not hold the name.
 
 ## What goes in
 

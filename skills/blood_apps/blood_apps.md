@@ -32,7 +32,7 @@ See `/skill:blood_makefile` for the standard `Makefile` (`make install`) and `/s
 
 ### One name for one thing
 
-- **hero_proc has the same name as the program:** `hboard`, `hplanner`, `hbiz`, `hcode`, `hfoundry`, `hoffice`. An entry such as `hboard_server` is from before: `hlab apps clean` takes it away. The library `command_line` does it. The socket, the folder in `~/hero/var` and the rights keep the name of the service (`blood_whiteboard`): other Heroes know it by that.
+- **hero_proc has the same name as the program:** `hboard`, `hplanner`, `hbiz`, `hcode`, `hfoundry`, `hoffice`. An entry such as `hboard_server` is from before: `hlab apps clean` takes it away. The library `command_line` does it. The socket, the folder in `~/hero/var` and the rights keep the name of the service (`blood_whiteboard`): other Heroes know it by that. One service has the name of the Rust one it replaced: `hplanner`, of the repo `blood_planner`, answers as `hero_planner` since 30 December 2026.
 - `make install` in a repo puts **all** its programs in `~/hero/bin`.
 - The list that programs use is in `blood_lab/packages/build/apps.blood`, with the old names. The deployments are beside it, in `deployments.blood`. Change them together with the table above.
 
