@@ -21,6 +21,7 @@ See `/skill:blood_makefile` for the standard `Makefile` (`make install`) and `/s
 | `blood_buildmaster` | **`blood_buildmaster`** (no short name yet) | `buildmaster.main` | Build master: builds Blood programs and books here, Rust on a builder, and tries a result in a container |
 | `blood_doc_generator` | **`hdocs`**<br>**`hdocs_ui`** | `docserver.main`<br>`hdocs_ui.main` | Books from folders of Markdown, the port of `hero_doc_generator` (`hdocs`): service & command line, and a window that shows books |
 | `blood_router` | **`hrouter`** | `router.main` | `hero_router` in Blood, under the name `blood_router`. Runs beside the Rust one and does not replace it yet |
+| `blood_proxy` | **`hproxy`** | `proxy.main` | `hero_proxy` in Blood, under the name `blood_proxy`: the web entrance of a Hero. Runs beside the Rust one, with doors of its own, and does not replace it: it has no certificates of its own (Let's Encrypt) |
 | `blood_reflex` | **`hreflex`** | `reflex.main` | `hero_reflex` in Blood, under the name `blood_reflex`. It can take the place of the Rust one with `make take-over` in its repo; not by itself |
 | `blood_agent` | **`blood_agent`** (no short name yet) | `agent.main` | The one agent for all work: personas and what they do |
 | `blood_oschema` | **`hoschema`** | `oschema.main` | OSchema-to-Blood code, client, and server generator CLI |
