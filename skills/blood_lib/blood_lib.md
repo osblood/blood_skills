@@ -78,6 +78,8 @@ Does a second repo need it? Move it to `blood_lib`, and take it out of `lib.own`
 
 BloodHeroUI goes the same way: `lib/hero_core`, `lib/hero_theme`, `lib/hero`, `lib/hero_scene` and `lib/hero_capture` come from `poraui`. One with changes of your own goes in `lib.own`.
 
+`lib/mycelium_node` comes from `blood_mycelium`, where it lives with its program: change it there, and push that repo before yours.
+
 A repo that has libraries in `lib/` in git already names them in `lib.own` first: `make libs` stops when it finds files there that it does not know.
 
 ## What goes wrong
