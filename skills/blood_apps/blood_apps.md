@@ -47,7 +47,7 @@ See `/skill:blood_makefile` for the standard `Makefile` (`make install`) and `/s
 | build and install one, and restart its service | `hlab build hboard --restart` |
 | start, stop, logs by the name of the app | `hlab service start hboard` |
 | push all Blood repos, `blood_lib` first | `hlab repo push all -m 'why' [--dry-run]` |
-| a new machine: brings `hlab`, which does the rest | `blood_lab/scripts/hlab_build.sh` |
+| a new machine: downloads `hlab`, which downloads the rest; with `--build` it builds all of it | `blood_lab/scripts/hlab_build.sh` |
 
 ## 2. Helper Tools & Non-App Repositories (`blood_code/*`)
 
