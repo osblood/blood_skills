@@ -1,0 +1,27 @@
+# One Hero in a box, on a network without a way out. What an interrupted run left is taken away first.
+flow MYREPO_e2e_one_box "Start one Hero"
+input image: string
+input tag: string
+input network: string
+input box: string
+input hero_proc: string
+input hero_router: string
+
+old = MYREPO_e2e_down(boxes=[box], network=network)
+net = hero_system_sal.container.network_create(req={name=network, internal=true, labels={'test': 'MYREPO'}})
+    label "A network without a way out"
+    after old
+    no retry
+up = MYREPO_e2e_box(box=box, image=image + ':' + tag, network=network, processors='0-3', programs=[hero_proc, hero_router])
+    after net
+
+script = """sh
+    for _ in $(seq 100); do hero_proc system ping >/dev/null 2>&1 && break; sleep 0.1; done
+    hero_proc -q service add hero_router
+    hero_proc -q service add-job hero_router hero_router --exec 'exec /opt/hero/bin/hero_router --server' --restart always
+    hero_proc -q service start hero_router
+    """
+started = MYREPO_e2e_sh(box=box, script=script)
+    after up
+output box = up.box
+output said = started.stdout

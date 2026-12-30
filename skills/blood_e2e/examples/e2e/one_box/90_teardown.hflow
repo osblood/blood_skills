@@ -1,0 +1,6 @@
+# Take the box and its network away. The image stays.
+flow MYREPO_e2e_one_teardown "Take the box away"
+input box: string
+input network: string
+gone = MYREPO_e2e_down(boxes=[box], network=network)
+output removed = gone.removed

@@ -1,0 +1,12 @@
+description = "Test a Blood service in containers: whole Heroes of their own, made and driven by hflow flows in integration_tests/e2e, from one base image that all repos share. Also how to measure performance there fairly, two programs side by side."
+technology = ["blood", "hflow", "bash"]
+links = ["blood", "blood_use", "blood_makefile", "blood_service", "hflow_tester", "hflow", "hero_proc_cmd"]
+tags = ["testing", "build"]
+purposes = [
+    "Test a service on an empty Hero, where nothing exists yet, before it goes onto a real one.",
+    "Give a repo integration_tests/e2e with a scenario that runs, with one script.",
+    "Start Heroes in containers from the shared base image, with the programs of this machine.",
+    "Run two Heroes that talk to each other, with or without the real network.",
+    "Compare two versions of a program, or Rust and Blood, under the same load.",
+    "Find out why a box runs an old build, or a flow is refused.",
+]

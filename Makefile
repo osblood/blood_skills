@@ -4,12 +4,12 @@ BLOOD_LIB := ../blood_lib
 WALK    := target/notes
 
 .DEFAULT_GOAL := help
-.PHONY: help test test-skills test-lessons test-notes test-template test-window test-ui install uninstall blood push
+.PHONY: help test test-skills test-lessons test-notes test-template test-window test-ui test-e2e install uninstall blood push
 
 help: ## Show this list
 	@awk '/^[a-z-]+:.*## / {n = $$1; sub(/:.*/, "", n); d = $$0; sub(/.*## /, "", d); printf "  make %-14s %s\n", n, d}' $(MAKEFILE_LIST)
 
-test: test-skills test-lessons test-notes test-template test-window test-ui ## Is what the skills say still true?
+test: test-skills test-lessons test-notes test-template test-window test-ui test-e2e ## Is what the skills say still true?
 
 test-skills: ## Their form, and whether what they name is there
 	@scripts/skills.py check
@@ -33,6 +33,12 @@ test-template: ## A service from the template of blood_service: checks, unit tes
 	@rm -rf target/demo
 	@skills/blood_service/scripts/new_service.sh $(CURDIR)/target/demo test_blood_demo demo
 	@$(MAKE) --no-print-directory -C target/demo check build BLOOD_LIB=$(abspath $(BLOOD_LIB))
+
+test-e2e: ## The containers of blood_e2e: made in an empty repo, run, taken away. Needs hero_reflex and Podman
+	@rm -rf target/blood_e2edemo
+	@mkdir -p target/blood_e2edemo
+	@skills/blood_e2e/scripts/new_e2e.sh target/blood_e2edemo
+	cd target/blood_e2edemo && lab test --hflow --scenario one_box .
 
 test-window: ## A window from blood_ui_debug: made, built and used. Needs `make mcp` in blood_lib
 	@rm -rf target/window/greeter target/window/lib target/window/workspace.blood target/window/package.lock target/window/Makefile target/window/lib.mk

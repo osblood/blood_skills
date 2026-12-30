@@ -1,0 +1,7 @@
+image = "localhost/test_communicator_box"
+tag = "1"
+network = "test_MYREPO_net"
+box = "test_MYREPO_box"
+# Programs of this machine that go into the box: name=whole path.
+hero_proc = "hero_proc=HOME_DIR/hero/bin/hero_proc"
+hero_router = "hero_router=HOME_DIR/hero/bin/hero_router"

@@ -1,0 +1,6 @@
+# The base image, shared by all repos.
+flow MYREPO_e2e_one_image "The base image is there"
+input image: string
+input tag: string
+made = MYREPO_e2e_image(repo=image, tag=tag)
+output built_now = made.built_now

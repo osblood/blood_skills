@@ -1,0 +1,14 @@
+# The service in the box answers through the router in the box.
+flow MYREPO_e2e_one_answers "It answers"
+input box: string
+script = """sh
+    S=$HOME/hero/var/sockets/local/hero_router/rpc.sock
+    for _ in $(seq 200); do
+      got=$(curl -sS -m 5 --unix-socket $S http://x/local/hero_proc/api/system/rpc -d '{"jsonrpc":"2.0","id":1,"method":"ping","params":{}}' 2>/dev/null || true)
+      [ "$(jq -r .result <<<"$got" 2>/dev/null)" = true ] && { echo "$got"; exit 0; }
+      sleep 0.1
+    done
+    echo "no answer: $got" >&2; exit 1
+    """
+said = MYREPO_e2e_sh(box=box, script=script)
+output answer = said.stdout
