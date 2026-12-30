@@ -17,7 +17,7 @@ The words and exit codes are those of every Hero program, so people and `lab` ne
 | `--health` | asks the running service |
 | `--version`, `--info` | name, version, commit |
 | `--meta` | which schemas, happs, happs2 and flows are in the program, as JSON. Without any it says so, and gives 1 |
-
+| `--screen` | with `--start`: in screen, also when hero_proc answers |
 | `--debug [NAME] [--visible]` | only when the program has a window: tests and agents can see and use it. Goes with `--start`, `--stop`, `--restart`, `--status`, `--logs`, `--delete`, or alone. See /skill:blood_ui_debug |
 
 `--status`, `--list`, `--health`, `--version` and `--info` take `--json`.
@@ -26,20 +26,21 @@ Exit codes: `0` good, `1` failed, `2` wrong command, `3` for `--status` when it 
 
 ## In Rust and in Blood
 
-Rust will have the macro `hero_main!`. Blood has a library: **`lib/command_line` in `blood_lib`** (/skill:blood_lib). Change it there, never in a repo. `main` is then:
+In Rust they are in `serve_service!`. Blood has a library: **`lib/command_line` in `blood_lib`** (/skill:blood_lib). Change it there, never in a repo. `main` is then:
 
 ```blood
 pub fn main() -> u8 {
     provide { std.sys.Host, std.tasks.PoolTasks } {
         let args = std.os.args()
         // First the standard commands: none of them opens the rows or makes a file.
-        if command_line.standard(about(), args) is .Some(code) { return code }
-        if args == ["--server"] { provide { std.sys.Signals.Live } { serve() } } else { call(args) }
+        let about = about(provide { Inside } { carried() })
+        if command_line.standard(about, args) is .Some(code) { return code }
+        if args == ["--server"] { provide { std.sys.Signals.Live } { serve(about) } } else { call(args) }
     }
 }
 ```
 
-`about()` gives a `command_line.About`: name, version, one line, commit and the help of its own words. `window: true` allows `--debug`, and `serves: false` is for a window without a server.
+`about(..)` gives a `command_line.About`: name, version, one line, commit, the help of its own words, and what the program carries ([Embedded Metadata](./embedded_metadata.md)). `window: true` allows `--debug`, and `serves: false` is for a window without a server.
 
 `std.os.args()[0]` is the first argument, not the name of the program.
 

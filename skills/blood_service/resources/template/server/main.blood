@@ -17,7 +17,7 @@ priv const OWN: str = "
 priv fn about(carried: rpcbin.Carried) -> command_line.About { command_line.About { name: NAME, version: VERSION, line: ABOUT, commit: COMMIT, own: OWN, carried: carried.clone() } }
 
 /// What runs for each call. A call that writes is one transaction: all of it, or nothing.
-priv layer App(methods: Vec<rpcbin.Method>): rpcbin.Handler needs { sql.Db, store.Place, std.sys.Clock } {
+priv layer App(methods: Vec<rpcbin.Method>): rpcbin.Handler needs { sql.Db, store.Place, std.sys.Clock, std.sys.Fs, std.sys.Stdio } {
     fn run(index: u64, who: rpcbin.SessionInfo, params: Vec<u8>) -> Vec<u8> fails { rpcbin.Fault, rpcbin.Malformed } {
         if methods[index].reads { return answer(index, who, params)? }
         try { sql.tx_write() { tx => provide { sql.InTx(tx.id()) } { answer(index, who, params)? } }? } catch {
@@ -30,7 +30,8 @@ priv layer App(methods: Vec<rpcbin.Method>): rpcbin.Handler needs { sql.Db, stor
 }
 
 /// Every domain with the layer that does its work: `Rows.Stored` is made by `oschema`, `Api.Live` is ours.
-priv fn answer(index: u64, who: rpcbin.SessionInfo, params: Vec<u8>) -> Vec<u8> needs { sql.Db, store.Place, std.sys.Clock } fails { rpcbin.Fault, rpcbin.Malformed } {
+/// `std.sys.Fs` and `std.sys.Stdio` are for `export`, `seed`, `apply` and `plan`: they read and write a folder.
+priv fn answer(index: u64, who: rpcbin.SessionInfo, params: Vec<u8>) -> Vec<u8> needs { sql.Db, store.Place, std.sys.Clock, std.sys.Fs, std.sys.Stdio } fails { rpcbin.Fault, rpcbin.Malformed } {
     provide { rpcbin.Caller.Is(who) } {
         provide { demo.notes.NotesRows.Stored, demo.notes.NotesApi.Live } { rpc_dispatch(index, who, params)? }
     }

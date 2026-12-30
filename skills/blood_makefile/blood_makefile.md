@@ -19,7 +19,7 @@ A new service gets it by itself (/skill:blood_service).
 | Build | `libs` `gen` `build` `release` `install` |
 | Check and test | `libs-check` `gen-check` `lint` `check` `test` `test-integration` `test-compat` `test-all` |
 | Run | `run` `run-fg` `start` `stop` `restart` `status` `logs` `info` |
-| Repo | `libs-pin` `push` |
+| Repo | `libs-pushed` `push` |
 
 | You want | Command |
 |---|---|
@@ -27,7 +27,7 @@ A new service gets it by itself (/skill:blood_service).
 | the program, quickly built | `make build` |
 | the program installed and running | `make run` |
 | what must be good before a push | `make check` |
-| another branch or commit of the shared libraries | `make build LIB_BRANCH=<name>`, or `LIB_REV=<commit>`: /skill:blood_lib |
+| another branch of the shared libraries | `make build LIB_BRANCH=<name>`: /skill:blood_lib. Nothing is pinned: it is always the newest of the branch |
 
 `make build`, `test`, `lint`, `release` and `check` run `make libs` and `make gen` first, so `lib/` is always what `../blood_lib` has, and `gen/` belongs to the schemas.
 
@@ -35,27 +35,28 @@ A new service gets it by itself (/skill:blood_service).
 
 | Rust | Blood |
 |---|---|
-| `lab build`, on the farm if wanted | `blood build`, on this machine only. No `WHERE`, `PLATFORMS` or `download` |
+| `lab build`, on the farm if wanted | `blood build`, on this machine. No `WHERE`, `PLATFORMS` or `download`. The farm builds a Blood repo too, by calling this Makefile (`make build`), for Linux x86_64 |
 | `lab service` starts and stops | the program does it itself: `<name> --start` |
 | `fmt` | none |
 | `build-ui` | none: the screens are happs |
 | tests in `crates/<name>_tests/` | `*_tests.blood` beside the code, `integration_test/run.sh`, `compatibility_test/run.sh` |
 
-`make push` uses `lab repo push`, as everywhere. It commits **everything** in the checkout: look at `git status` first. It also writes `lib.rev`, and stops when `blood_lib` is not pushed.
+`make push` uses `lab repo push`, as everywhere. It commits **everything** in the checkout: look at `git status` first. It stops when `blood_lib` is not pushed.
 
 ## `repo.mk`: what is special here
 
 Optional. Settings and extra targets, never a standard target again.
 
 ```make
-# blood_foundry: another folder for its tests
-INTEGRATION_CMD = integration_tests/server/run.sh
-COMPAT_CMD      = integration_tests/compatibility/run.sh
+# blood_router: the contract of hero_router, and another folder for its tests
+NAME     = hrouter
+CONTRACT = hero_router
+INTEGRATION_CMD = $(MAKE) --no-print-directory -C integration_tests
 
-##@ blood_foundry
-.PHONY: test-compat-big
-test-compat-big: ## With very large files (slow)
-	integration_tests/compatibility/run.sh big
+##@ blood_router
+.PHONY: contract
+contract: ## Copy the contract again from ../hero_router. Commit it by itself
+	@rsync -a --delete ../hero_router/services/hero_router/ services/hero_router/
 ```
 
 | Setting | Default |
@@ -72,7 +73,7 @@ Window binaries in `repo.mk` (the `ui` / `app` targets) must call `$(BLOOD_LIB)/
 ## Rules
 
 1. **Never change the `Makefile` in a repo.** Change it here, raise its version, and copy it to all repos.
-2. **The commit goes in only when all is committed.** `make` writes it in `<DIR>/stamp.blood`, and that file is not in Git.
+2. **The commit goes in only when all is committed.** `make` writes it in `<DIR>/stamp.blood`, and that file is not in Git. Neither is `gen/carried.*`, which has the commit inside: **a file in Git cannot hold its own commit**. When it is tracked, each build changes it, and the next one finds something that is not committed.
 3. **A target has a `##` text,** or `make` does not show it.
 4. **No secrets, addresses or machine names,** and no target that deletes data.
 
@@ -82,3 +83,5 @@ Window binaries in `repo.mk` (the `ui` / `app` targets) must call `$(BLOOD_LIB)/
 S=~/hero/code/blood_skills/skills/blood_makefile/resources/Makefile
 for d in ~/hero/code/blood_*/services; do r=$(dirname $d); cmp -s $S $r/Makefile && echo "ok      $r" || echo "differs $r"; done
 ```
+
+Of 30 December 2026: `blood_foundry` and `blood_office` have a Makefile of their own with the same target names, and `blood_oschema` makes no service. `blood_agent` has nothing to build yet.

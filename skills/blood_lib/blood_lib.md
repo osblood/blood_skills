@@ -7,10 +7,11 @@ Blood itself takes no package from outside the repo: not `../blood_lib/lib/rpcbi
 | In your repo | What it is | In git |
 |---|---|---|
 | `lib.mk` | the targets below; the same file in every repo, from `blood_lib/scripts/` | yes |
-| `lib.rev` | the commit of `blood_lib` this repo was pushed with; `make` writes it | yes |
 | `lib/<name>`, shared | the mirror | **no** |
 | `lib/<name>`, named in `lib.own` | a library of this repo | yes |
 | `lib.own` | the names of those, one on a line. Only when there are any | yes |
+
+**Nothing is pinned.** Every build takes the newest `blood_lib` of the branch, and the branch is the level of quality: a repo on `development`, `integration` or `main` gets that same branch of `blood_lib`, also when the checkout there is on another one. Never add a file or an option that names a commit.
 
 Which libraries there are: `ls ~/hero/code/blood_lib/lib`, and the comment at the top of each `package.blood`. The manual, `~/hero/code/blood_lib/docs/blood_lib_manual/`, says how to use each of them: the command line, RPC and store, a window, web pages.
 
@@ -27,8 +28,6 @@ Which libraries there are: `ls ~/hero/code/blood_lib/lib`, and the comment at th
 | `blood_lib` on the branch that lies there, up to date, with changes that are not committed | `make libs`, or any other target |
 | `blood_lib` first put on a branch by `lab`, and up to date | `make build LIB_BRANCH=development` |
 | and that branch made, when the Forge does not have it | `... LIB_FORCE=1` |
-| exactly what this repo was pushed with | `make build LIB_REV=pinned` |
-| another commit | `make build LIB_REV=<commit>` |
 | what is in `lib/` now | `cat lib/.from` |
 | is that what `blood_lib` has committed? | `make libs-check` |
 
@@ -40,9 +39,9 @@ Which libraries there are: `ls ~/hero/code/blood_lib/lib`, and the comment at th
 
 1. Edit it there. `make test` in your repo uses the change at once, without a commit.
 2. Run the tests of `blood_lib` too: other programs use the same code.
-3. **Push `blood_lib` first, then your repo.** `make push` writes `lib.rev`, and refuses when `blood_lib` has changes that are not committed or not pushed.
+3. **Push `blood_lib` first, then your repo.** `make push` refuses when `blood_lib` has changes that are not committed or not pushed.
 
-Other sessions work in the same checkout. Look at `git -C ../blood_lib status` before you start: what somebody else has not finished is in your build too. `LIB_REV=pinned` leaves it out.
+Other sessions work in the same checkout. Look at `git -C ../blood_lib status` before you start: what somebody else has not finished is in your build too.
 
 ## Add a library
 

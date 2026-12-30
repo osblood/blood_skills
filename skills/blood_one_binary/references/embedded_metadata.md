@@ -18,9 +18,11 @@
    // rpcbin.Server { .., carried }          for hero_router
    ```
 
-3. The Makefile: nothing. `make gen` of the standard one (version 3) sees the line in `package.blood`, and packs.
+3. The Makefile: nothing. `make gen` of the standard one sees the line in `package.blood`, and packs.
 
-A repo with a script of its own in place of `oschema` must pass `meta` on with all its arguments, the commit too.
+4. `.gitignore`: `gen/carried.*` stays out of Git, for it holds the commit. A repo that keeps the rest of `gen/` in Git names these files apart: `/server/gen/carried*`.
+
+A repo with a Makefile or script of its own must pass `meta` on with all its arguments, **the commit too**. With `""` there the program never knows its commit; `blood_foundry` had that until 30 December 2026.
 
 `<name> --meta` then shows the files. hero_router can call the service about a minute after it starts, without a checkout and without the build farm.
 

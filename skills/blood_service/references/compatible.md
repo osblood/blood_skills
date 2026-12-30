@@ -1,6 +1,6 @@
 # Compatible with Hero
 
-State of 28 December 2026. **Look here before you promise something**, and change the line when it changes.
+State of 30 December 2026. **Look here before you promise something**, and change the line when it changes.
 
 ## The same as in Rust
 
@@ -12,18 +12,19 @@ State of 28 December 2026. **Look here before you promise something**, and chang
 | the SQLite file of stored types | each opens the file of the other |
 | run by hero_proc, a clean stop, back after `kill -9` | `blood_planner/integration_test`, and the template |
 | the standard commands and exit codes | the template |
-| called as JSON through hero_router, on this Hero | the template, `blood_office` and `blood_foundry`. From another Hero it was not tried |
+| called as JSON through hero_router, on this Hero | the template, `blood_office`, `blood_foundry` and `blood_planner`. From another Hero it was not tried |
+| a call of up to 64 MB on a socket of this Hero; 2 MB from elsewhere | the same limits in both |
+| INFO, and the metadata with `META` | eight running services answered both. The OpenRPC documents are those of Rust, word for word |
+| `export`, `seed`, `apply`, `plan` | the same text in the files as from Rust. Translations in a file are not stored |
 
 ## Not yet
 
 | What | Then |
 |---|---|
-| `lab build`, `lab service`, the build farm | use the Makefile and the program itself. `lab` starts cargo |
+| `lab build`, `lab service` | use the Makefile and the program itself, or `hlab build` and `hlab service` (/skill:blood_apps). `lab build` refuses a Blood repo. The build farm does build one, for Linux x86_64 |
 | `--info` as `HeroInfo` | hero_proc shows its build as *unanswerable*; it runs all the same |
-| calls of more than 2 MB | Rust is going to 64 MB on a local socket |
 | `ready` in INFO | always true: a service cannot say that it is still starting |
 | rights by group | a named right in `@auth` works only for admins |
-| `export`, `seed`, `apply`, `plan` | they answer *not made yet* |
 | types from another service, `any`, a choice of types | `oschema` refuses them, with the line |
 | a client that adapts to another version | an unknown method is an error |
 

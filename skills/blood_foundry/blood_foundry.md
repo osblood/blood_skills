@@ -41,11 +41,14 @@ let data = r.read(r.tip("")?, "a.md")?
 
 ## Know this
 
-- **What it cannot do yet:** sync, sharing, remotes, signing, web sync, export and import. Those methods answer "not written yet". The list is in `docs/blood_foundry_manual/03_server.md`.
+- **All methods of hero_foundry answer**, also sync, sharing, signing, web sync, export and import. What is missing: the HTTP addresses `/api/files`, `/api/repos` and `/api/commit`, `.hfignore`, and calls over 2 MB from another Hero. A real share between two Heroes was not tried. The list is in `docs/blood_foundry_manual/03_server.md`.
+- **The program is `hfoundry`, the service `blood_foundry`.** hero_proc knows it as `hfoundry`; the socket, the data folder and the first word of a command keep the name of the service.
 - **JSON goes through hero_router**, at `/local/blood_foundry/api/<domain>/rpc`; the server itself speaks binary RPC. `repo_write_file` needs `encoding`: "utf-8" or "base64".
 - **Never let two servers write in one repository folder.** Give the Blood server its own.
 - `repo_stage` answers before there is a commit. Need the commit now? Call `repo_flush`.
 
 ## Change it
 
-`make check lint test test-integration` after each change, and `make test-compat` when the file format could be touched.
+**Build with `make`, not with `blood` alone:** what is packed in the program (`server/gen/carried*`) and the commit (`server/stamp.blood`) are made at each build, and are not in Git.
+
+`make check test test-integration` after each change, and `make test-compat` when the file format could be touched.

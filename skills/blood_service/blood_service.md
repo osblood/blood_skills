@@ -46,7 +46,7 @@ It needs Blood 0.0.26 (/skill:blood_install), the checkouts `blood_oschema` and 
 │   ├── <domain>_rules.blood   yours: what a row must obey
 │   ├── gen/                   made by `oschema`, not in Git
 │   └── stamp.blood            made by make: the commit, not in Git
-├── lib.mk, lib.rev            where the shared libraries come from, and which commit
+├── lib.mk                     where the shared libraries come from: always the newest of the branch
 ├── lib/{rpcbin,store,command_line}   brought from ../blood_lib by make, not in Git
 └── integration_test/run.sh
 ```
@@ -54,7 +54,7 @@ It needs Blood 0.0.26 (/skill:blood_install), the checkouts `blood_oschema` and 
 ## Rules
 
 1. **The contract comes first.** For a service that exists in Rust, copy its `services/<name>/` and change nothing in it. The Rust repo stays the source.
-2. **One program.** Server and command line are the same file; there is no `_server` or `_client` beside it.
+2. **One program for the service.** Server and command line are the same file; there is no `_server` or `_client` beside it. A window is a second program, `<name>_ui`: /skill:blood_one_binary.
 3. **Never edit `gen/` or `lib/`.** Change the schema, or the library in `blood_lib` (/skill:blood_lib).
 4. **Only `rpc_bin.sock`.** No HTTP and no JSON in the service: hero_router does that.
 5. **Another name, another service.** The name is part of each method id. A Blood service beside a running Rust one has its own name, its own data folder, and is called by that name.
@@ -70,7 +70,7 @@ It needs Blood 0.0.26 (/skill:blood_install), the checkouts `blood_oschema` and 
 4. Let one list of calls run against both, and compare the answers line by line. See `blood_business/compatibility_test`: one Python file for each domain, the same calls to both through hero_router, and a call that both refuse for its form counts as a mistake in the list. Or `blood_planner/compatibility_test`, with a client in Blood.
 5. For stored rows: let Rust open a file that Blood wrote, and the reverse.
 
-Examples to read: `blood_planner/server` (12 domains, stored), `blood_business/server` (13 domains, stored, with a ledger and demo data in the program), `blood_foundry/server` (own storage), `blood_office/ui` (a window and a service in one program). Live streams: see [Writing the Service](./references/writing.md).
+Examples to read: `blood_planner/server` (14 domains, most stored), `blood_business/server` (13 domains, stored, with a ledger and demo data in the program), `blood_foundry/server` (own storage), `blood_office/ui` (a window and a service in one program). Live streams: see [Writing the Service](./references/writing.md).
 
 ## Check your work
 

@@ -39,6 +39,19 @@ pub layer NotesApi.Live: NotesApi needs { sql.Db, store.Place, std.sys.Clock } {
 - **A call that writes is one transaction.** When it fails halfway, nothing is kept.
 - `@auth` of the schema is checked before your method runs, stricter than in Rust.
 
+## Rows in and out of a folder
+
+Each domain with stored types also has `export`, `seed`, `apply` and `plan`: one OTOML file for each row. They come by themselves.
+
+| | Does |
+|---|---|
+| `export(dir)` | writes all rows there. Only for a caller of this Hero itself |
+| `seed(dir)` | adds what is there; a wrong file is left out |
+| `apply(dir)` | makes the rows what the folder says, **and removes what is not in it** when its `MANIFEST.toml` says it is a snapshot |
+| `plan(dir)` | only counts what `apply` would change |
+
+They read and write files, so `App` and `answer` in `main.blood` need `std.sys.Fs` and `std.sys.Stdio`. A service from before 30 December 2026 stops compiling at `cannot provide layer ...Rows.Stored`: add these two to both.
+
 ## The rules of a row
 
 They hold for each write, also the generated `_set`:
@@ -61,8 +74,8 @@ After `make gen`, three places in `main.blood`: `<pkg>.<domain>.<Domain>Rows.Sto
 The declarations of a service are also its client. Take a session at the router, and name the layer `Remote`:
 
 ```blood
-let peer = connect("hero_planner")?
-defer { disconnect(peer) ?? () }
+let peer = command_line.connect("hero_planner")?
+defer { command_line.disconnect(peer) ?? () }
 provide { planner.todo.TodoApi.Remote(peer) } { planner.todo.TodoApi.todo_complete(sid)? }
 ```
 
@@ -78,7 +91,7 @@ fn log_stream_job(job_sid: str) -> rpcbin.Follow { rpcbin.Follow { topic: "lines
 rpcbin.Live.publish("lines/$job_sid", "log.line", json)
 ```
 
-In the `Handler`, `follow` then calls the generated dispatch in place of `rpcbin.no_stream()?`. The example is no longer in the checkout: `git -C ~/hero/code/blood_oschema show 2379966:logs/main.blood`.
+In the `Handler`, `follow` then calls the generated dispatch in place of `rpcbin.no_stream()?`. Examples: `changes_watch` in `blood_business/server/business_live.blood`, with one topic; `blood_reflex/server/logging_live.blood`, with a topic for each caller. `rpcbin.is_followed(bus.state, topic)` says whether anybody listens now.
 
 ## When the schema changes
 

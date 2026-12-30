@@ -11,7 +11,7 @@ What follows is by hand, for a machine without our repos.
 ## Is it there?
 
 ```bash
-~/.local/blood/blood --version     # blood 0.0.26 (store vintage #e480e909)
+~/.local/blood/blood --version     # blood 0.0.26 (...)
 ```
 
 ## Install
@@ -46,4 +46,4 @@ blood test && blood run
 
 ## A newer version for a repo
 
-Set `toolchain` in `workspace.blood`, read `~/.blood/default/share/migrations/UPGRADE.md`, and run all tests of the repo. Move `blood_oschema` first: the others copy a library from it.
+Set `toolchain` in `workspace.blood`, read `~/.blood/default/share/migrations/UPGRADE.md`, and run all tests of the repo. Move `blood_lib` first, then `blood_oschema`: all others use both, and a repo with another version than `blood_lib` is refused.

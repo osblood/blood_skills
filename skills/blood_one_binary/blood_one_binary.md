@@ -10,16 +10,16 @@
 
 ## What works today
 
-State of 28 December 2026. Update a line when it changes.
+State of 30 December 2026. Update a line when it changes.
 
 | Part | Rust | Blood |
 |---|---|---|
-| one program, `--server` runs the server | nearly all repos | the template. `blood_office` too. `blood_planner` and `blood_business` too. `blood_foundry` too, with its client still a program of its own |
-| `--start`, `--stop`, `--list`, `--status`, `--logs`, `--delete`, `--health` | **not built**: use `lab service` | **works**, with the library `command_line` |
+| one program, `--server` runs the server | nearly all repos | all services, and the template. The window is a program of its own: see below. Only `blood_office` still has both in one |
+| `--start`, `--stop`, `--list`, `--status`, `--logs`, `--delete`, `--health` | works in `serve_service!`, on the libraries of 28 December 2026 or later, but without `--list` | **works**, with the library `command_line` |
 | `--debug`: tests and agents see and use the window | not built | **works**, for programs with a window: /skill:blood_ui_debug |
 | calls and live streams on `rpc_bin.sock` | works | works |
-| the commit in the program | `lab build` | works, from the Makefile |
-| metadata in the program, `META`, `--meta` | works | **works**: `blood_planner`, `blood_business`, `blood_publisher`, `blood_office`, `blood_foundry` and the template |
+| the commit in the program | `lab build` | works, from the Makefile. See it with `<name> --version` |
+| metadata in the program, `META`, `--meta` | works | **works**, in all services and the template |
 | the router asks the service what it can do | works | works |
 
 ## The folder that goes in
@@ -41,7 +41,7 @@ In `service.otoml`: `[[programs]]` has `dir = "server"`, and `[run]` has `args =
 
 ## Two programs per service: `<svc>` and `<svc>_ui`
 
-Every Blood service has exactly **two installed programs**, and each has its own folder:
+**Here Blood differs from Rust**, where the screens are only happs and there is one program (/skill:one_binary). A Blood service with a window has exactly **two installed programs**, and each has its own folder. One without a window, such as `hpub`, has only the first:
 
 | Program | Folder | What it is |
 |---|---|---|
@@ -74,4 +74,5 @@ Rules for the two:
 - [ ] hero_proc runs `<name> --server`, registered by the program itself
 - [ ] name and data folder are no arguments any more. A test that needs another name gets a build of its own, or a variable that only the test sets
 - [ ] the Makefile is the standard one, with the rest in `repo.mk` (/skill:blood_makefile)
+- [ ] `gen/carried.*` and `stamp.blood` are not in Git, and `<name> --version` shows the commit after a clean build
 - [ ] `hero_repo.toml` has one `[[services.binaries]]`, with `server_args = ["--server"]`

@@ -4,6 +4,7 @@ What an agent has to know to work with the language Blood in Hero.
 
 | Skill | For |
 |---|---|
+| [blood_apps](skills/blood_apps/blood_apps.md) | which repo makes which program, and what it is called |
 | [blood](skills/blood/blood.md) | the language: the copy of what comes with the compiler |
 | [blood_install](skills/blood_install/blood_install.md) | install Blood at our version |
 | [blood_use](skills/blood_use/blood_use.md) | write, check, test and build; what goes wrong |
@@ -21,6 +22,6 @@ What an agent has to know to work with the language Blood in Hero.
 
 What is the same for Rust and Blood (oschema, intent, hview, hflow, sockets) is only in `hero_skills`.
 
-`make test` compiles and runs the examples, so a skill that is no longer true shows. It needs Blood, a hero_router that runs, and beside this repo `blood_lib`, and `blood_oschema` with its generator built; for the window also `blood_office`, after `make mcp` there.
+`make test` compiles and runs the examples, so a skill that is no longer true shows. It needs Blood, a hero_router that runs, and beside this repo `blood_lib`, and `blood_oschema` with its generator built; for the windows also the tools of `make mcp` in `blood_lib`; for the containers hero_reflex and Podman.
 
-Each skill is a folder with `NAME.md` and `NAME.toml`, as in `hero_skills`, with `skills/.collection_skills` marking the collection. `lab skills sync` syncs them alongside `hero_skills` into `~/.claude/skills` and `~/.gemini/config/skills`. `make install` (`scripts/skills.py`) stays as a standalone fallback when `lab` is not installed (`make uninstall` removes its old links).
+Each skill is a folder with `NAME.md` and `NAME.toml`, as in `hero_skills`, with `skills/.collection_skills` marking the collection. `lab skills sync` syncs them alongside `hero_skills` into `~/.claude/skills` and `~/.gemini/config/skills`. Run it after each change here. `make install` (`scripts/skills.py`) stays as a standalone fallback when `lab` is not installed (`make uninstall` removes its old links).
