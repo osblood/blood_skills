@@ -13,7 +13,7 @@ Blood itself takes no package from outside the repo: not `../blood_lib/lib/rpcbi
 
 **Nothing is pinned.** Every build takes the newest `blood_lib` of the branch, and the branch is the level of quality: a repo on `development`, `integration` or `main` gets that same branch of `blood_lib`, also when the checkout there is on another one. Never add a file or an option that names a commit.
 
-Which libraries there are: `ls ~/hero/code/blood_lib/lib`, and the comment at the top of each `package.blood`. The manual, `~/hero/code/blood_lib/docs/blood_lib_manual/`, says how to use each of them: the command line, RPC and store, a window, web pages.
+Which libraries there are: `ls ~/hero/code/blood_lib/lib`, and the comment at the top of each `package.blood`. The manual, `~/hero/code/blood_lib/docs/blood_lib_manual/`, says how to use each of them: the command line, RPC and store, a window, web pages. A service that stores rows also takes `foundry_rows`: SQLite is its working copy, Foundry has the rows as files, for each vault apart. See *Rows in Foundry, and vaults* in page 06.
 
 ## Use a library
 
