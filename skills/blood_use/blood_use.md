@@ -55,6 +55,7 @@ All of the right column is in [lessons.blood](./examples/lessons.blood), which i
 | `call_aliases` at a call with a closure | copy to a local what the closure uses |
 | `try f()` where f fails in two ways | `let x: Option<T> = try f()`, or `catch` with both |
 | a struct literal in an `if` | put it in parentheses |
+| `blood check` is good and `blood build` says `not bound`, for a function that is there | the file is named `*_spec.blood`: `build` passes over it. Give it another name |
 | a field named `from` or `service` | `` r#from `` |
 
 ## Tests
