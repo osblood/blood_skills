@@ -84,4 +84,4 @@ S=~/hero/code/blood_skills/skills/blood_makefile/resources/Makefile
 for d in ~/hero/code/blood_*/services; do r=$(dirname $d); cmp -s $S $r/Makefile && echo "ok      $r" || echo "differs $r"; done
 ```
 
-Of 30 December 2026: `blood_foundry` and `blood_office` have a Makefile of their own with the same target names, and `blood_oschema` makes no service. `blood_agent` has nothing to build yet.
+Of 30 December 2026: `blood_foundry` and `blood_office` have a Makefile of their own with the same target names, and `blood_oschema` makes no service.
