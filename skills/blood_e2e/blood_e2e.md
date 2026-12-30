@@ -46,7 +46,7 @@ In a box without a network your own router cannot call the services. Ask them wi
 
 ## Measure performance
 
-Copy from blood_router `integration_tests/e2e/performance`: [load.c](../../../blood_router/integration_tests/e2e/performance/load.c) sends requests over many connections and reads every answer, `measure.sh` adds the CPU time and memory of the program, `report.py` writes `docs/performance.md`.
+Copy from blood_router `integration_tests/e2e/performance`: `load.c` sends requests over many connections and reads every answer, `measure.sh` adds the CPU time and memory of the program, `report.py` writes `docs/performance.md`.
 
 - **Two boxes that differ in one thing.** Same services behind it, same limits, same processors.
 - **Give each its own processors** with `taskset`: the program, the load, and what stands behind it. Otherwise the load takes the time of what it measures.
