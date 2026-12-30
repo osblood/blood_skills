@@ -38,6 +38,8 @@ See `/skill:blood_makefile` for the standard `Makefile` (`make install`) and `/s
 | what is installed, what runs, what is left of before | `hlab apps list` |
 | take old programs and old names in hero_proc away | `hlab apps clean [--dry-run]` |
 | get, build, install and start a deployment or an app | `hlab install [core \| workstation \| developer \| hboard ...]` |
+| the same without building: the programs come from the build master | `hlab service core --download`; `--update` waits for the last commit |
+| start, stop, restart or status of a whole deployment | `hlab service core stop` |
 | which deployments there are; is all of one well? | `hlab deployments [NAME]` |
 | bring all that is installed up to date | `hlab update` |
 | take all apps away but `hlab`; data stays | `hlab reset` (shows it), `hlab reset --yes` |
