@@ -21,7 +21,8 @@ See `/skill:blood_makefile` for the standard `Makefile` (`make install`) and `/s
 | `blood_buildmaster` | **`blood_buildmaster`** (no short name yet) | `buildmaster.main` | Build master: builds Blood programs and books here, Rust on a builder, and tries a result in a container |
 | `blood_doc_generator` | **`hdocs`**<br>**`hdocs_ui`** | `docserver.main`<br>`hdocs_ui.main` | Books from folders of Markdown, the port of `hero_doc_generator` (`hdocs`): service & command line, and a window that shows books |
 | `blood_router` | **`hrouter`** | `router.main` | `hero_router` in Blood, under the name `blood_router`. Runs beside the Rust one and does not replace it yet |
-| `blood_reflex` | **`hreflex`** | `reflex.main` | `hero_reflex` in Blood, under the name `blood_reflex`. Not finished: do not run it in place of the Rust one |
+| `blood_reflex` | **`hreflex`** | `reflex.main` | `hero_reflex` in Blood, under the name `blood_reflex`. It can take the place of the Rust one with `make take-over` in its repo; not by itself |
+| `blood_agent` | **`blood_agent`** (no short name yet) | `agent.main` | The one agent for all work: personas and what they do |
 | `blood_oschema` | **`hoschema`** | `oschema.main` | OSchema-to-Blood code, client, and server generator CLI |
 
 > **The service has the plain name, the window has `_ui`:** `hboard` is the server and the command line, `hboard_ui` is the window. **Never `_server`, `_app` or `_client`**, not for the file and not in hero_proc. Why there are two: /skill:blood_one_binary. A repo with one program uses the plain name (`hnav`, `hpub`). `blood_communicator` has a window for each of its parts: `hchat`, `hmail`, `hcal`, `hcontacts`.
@@ -30,16 +31,20 @@ See `/skill:blood_makefile` for the standard `Makefile` (`make install`) and `/s
 
 - **hero_proc has the same name as the program:** `hboard`, `hplanner`, `hbiz`, `hcode`, `hfoundry`, `hoffice`. An entry such as `hboard_server` is from before: `hlab apps clean` takes it away. The library `command_line` does it. The socket, the folder in `~/hero/var` and the rights keep the name of the service (`blood_whiteboard`): other Heroes know it by that.
 - `make install` in a repo puts **all** its programs in `~/hero/bin`.
-- The list that programs use is in `blood_lab/packages/build/apps.blood`, with the old names. `hrouter` and `hreflex` are not in it yet, so `hlab apps` does not show them. Change it together with the table above.
+- The list that programs use is in `blood_lab/packages/build/apps.blood`, with the old names. The deployments are beside it, in `deployments.blood`. Change them together with the table above.
 
 | You want | Command |
 |---|---|
 | what is installed, what runs, what is left of before | `hlab apps list` |
 | take old programs and old names in hero_proc away | `hlab apps clean [--dry-run]` |
+| get, build, install and start a deployment or an app | `hlab install [core \| workstation \| developer \| hboard ...]` |
+| which deployments there are; is all of one well? | `hlab deployments [NAME]` |
+| bring all that is installed up to date | `hlab update` |
+| take all apps away but `hlab`; data stays | `hlab reset` (shows it), `hlab reset --yes` |
 | build and install one, and restart its service | `hlab build hboard --restart` |
 | start, stop, logs by the name of the app | `hlab service start hboard` |
 | push all Blood repos, `blood_lib` first | `hlab repo push all -m 'why' [--dry-run]` |
-| a new machine, or all again | `blood_lab/scripts/hlab_build.sh` |
+| a new machine: brings `hlab`, which does the rest | `blood_lab/scripts/hlab_build.sh` |
 
 ## 2. Helper Tools & Non-App Repositories (`blood_code/*`)
 
@@ -49,7 +54,8 @@ These repositories in `blood_code` do not ship end-user `h*` apps:
 |---|---|---|
 | `blood_lib` | Libraries + `blood-ui-mcp` | Shared Blood libraries (`rpcbin`, `store`, `command_line`, `ui_debug`, `webrpc`, `openrpc`, `docgen`, `zstd`, `fonts` and more) and the UI debug MCP helper |
 | `blood_skills` | Skills collection | Agent skills for working with Blood in Hero |
-| `blood_agent` | Specification | One agent for all work; nothing to build yet |
+| `blood_release` | Packages | The minimal local Hero as `.deb`, `.tar.gz` and for macOS |
+| `blood_freeflow` | Specification | Freeflow as a native program; no code yet |
 | `blood_home` | Documentation | Overview and manuals for all `blood_code` repositories |
 | `poraui` | UI library | Upstream PoraUI / BloodHeroUI native GPU component library |
 
