@@ -19,6 +19,7 @@ See `/skill:blood_makefile` for the standard `Makefile` (`make install`) and `/s
 | `blood_whiteboard` | **`hboard`**<br>**`hboard_ui`** | `whiteboard.main`<br>`hboard_ui.main` | Collaborative whiteboards: items, connectors, comments, votes, and versions (service & window) |
 | `blood_publisher` | **`hpub`** | `publisher.main` | Book discovery and live web publisher service & CLI |
 | `blood_buildmaster` | **`blood_buildmaster`** (no short name yet) | `buildmaster.main` | Build master: builds Blood programs and books here, Rust on a builder, and tries a result in a container |
+| `blood_voice` | **`hvoice`**<br>**`hvoice_ui`**<br>**`htts`** | `voice.main`<br>`hvoice_ui.main`<br>`htts.main` | Offline speech to text and text to speech: the service with its command line, the window, and a small program that only speaks |
 | `blood_doc_generator` | **`hdocs`**<br>**`hdocs_ui`** | `docserver.main`<br>`hdocs_ui.main` | Books from folders of Markdown, the port of `hero_doc_generator` (`hdocs`): service & command line, and a window that shows books |
 | `blood_router` | **`hrouter`** | `router.main` | `hero_router` in Blood, under the name `blood_router`. Took the place of the Rust one on the user `builder` on 30 December 2026; elsewhere the Rust one runs |
 | `blood_proxy` | **`hproxy`** | `proxy.main` | `hero_proxy` in Blood, under the name `blood_proxy`: the web entrance of a Hero. With certificates of its own (Let's Encrypt), over TLS 1.3 only. Runs beside the Rust one, with doors of its own |
