@@ -1,5 +1,5 @@
 Workspace {
-    toolchain: "0.0.28"
+    toolchain: "0.0.29"
     members: [
         "app",
         "lib/rpcbin", "lib/command_line", "lib/ui_debug_api", "lib/ui_debug",

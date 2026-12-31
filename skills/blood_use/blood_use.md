@@ -16,7 +16,7 @@ blood pkg lock                     # after a change of dependencies
 ## A repo
 
 ```
-workspace.blood      toolchain: "0.0.28", members: [...]
+workspace.blood      toolchain: "0.0.29", members: [...]
 package.lock         in git
 app/                 a program: a package with a `main`. Or server/ and ui/: /skill:blood_one_binary
 lib/                 all libraries, and nothing else

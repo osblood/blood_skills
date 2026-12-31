@@ -1,9 +1,9 @@
-description = "Install the language Blood at the version our repos use (0.0.28), and check that it works."
+description = "Install the language Blood at the version our repos use (0.0.29), and check that it works."
 technology = ["blood", "bash"]
 links = ["blood_use", "blood_oschema"]
 tags = ["build", "tool"]
 purposes = [
- "Install Blood 0.0.28 on Linux or macOS, with its checksum verified.",
+ "Install Blood 0.0.29 on Linux or macOS, with its checksum verified.",
  "Put it where the Makefiles of the blood_code repos look for it.",
  "Check what is installed, and what a repo asks for.",
  "Find out why a build stops: no clang, an old CPU, another version.",

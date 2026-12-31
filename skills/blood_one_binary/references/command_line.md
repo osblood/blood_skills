@@ -30,7 +30,7 @@ In Rust they are in `serve_service!`. Blood has a library: **`lib/command_line` 
 
 ```blood
 pub fn main() -> u8 {
-    provide { std.sys.Host, std.tasks.PoolTasks } {
+    provide { std.os.Libc, std.sys.Host, std.tasks.PoolTasks } {
         let args = std.os.args()
         // First the standard commands: none of them opens the rows or makes a file.
         let about = about(provide { Inside } { carried() })

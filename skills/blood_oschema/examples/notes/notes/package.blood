@@ -2,6 +2,8 @@
 Package {
     name: "notes"
     entry: "notes.main"
+    // `rpcbin` takes the sockets it holds as numbers: `main` provides std.os.Libc.
+    ffi: Ffi {}
     caps: [.Fs, .Clock, .Random, .Stdio, .Env, .Net, .Process, .Scheduler]
     deps: [Dep { name: "rpcbin", source: .Path { path: "../lib/rpcbin" } }]
 }

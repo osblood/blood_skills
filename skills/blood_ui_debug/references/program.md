@@ -25,7 +25,7 @@ Keep each `Dep` on one line: `build_window.py` changes those lines in its own co
 
 ```blood
 pub fn main() -> u8 {
-    provide { std.sys.Host, ui.WindowHost, std.tasks.PoolTasks } {
+    provide { std.os.Libc, std.sys.Host, ui.WindowHost, std.tasks.PoolTasks } {
         if command_line.standard(command_line.About { name: "greeter", version: "0.1.0", line: "Greets who is named", serves: false, window: true }, std.os.args()) is .Some(code) { return code }
         ui_debug.run("Greeter", 360.0, 420.0, State {}, draw, on)
     }
@@ -59,7 +59,7 @@ Input goes the way of the system's own, through the loop of the program. So a te
 
 **`make setup` in your repo installs it**, and every build looks whether it has the right version (/skill:blood_install):
 
-- Blood 0.0.28, and on Linux `~/.local/blood-ui`: Clang 19, wgpu-native 29, a graphics card in software and the UI libraries.
+- Blood 0.0.29, and on Linux `~/.local/blood-ui`: Clang 19, wgpu-native 29, a graphics card in software and the UI libraries.
 - hero_router, running: it says who may use the window. hero_proc too, else windows run in screen. `make setup` only says whether these are there.
 
 Works on Linux and on macOS (used there since 29 December 2026).

@@ -31,7 +31,7 @@ priv fn wants_capture(args: [str]) -> bool {
 }
 
 pub fn main() -> u8 {
-    provide { std.sys.Host, ui.WindowHost, std.tasks.PoolTasks } {
+    provide { std.os.Libc, std.sys.Host, ui.WindowHost, std.tasks.PoolTasks } {
         let args = std.os.args()
         if wants_capture(args.view_of()) {
             return poraui.capture.command<Model, Msg>("Counter", poraui.capture.Size { width: 360, height: 240 }, ["empty", "full"]) { o => scene(o.scene) }

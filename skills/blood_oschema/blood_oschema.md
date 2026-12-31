@@ -54,7 +54,7 @@ pub layer NotesApi.Memory(all: std.sync.Mutex<Vec<Note>>): NotesApi needs { rpcb
 
 ## Start and stop
 
-`rpcbin.serve_until_told(server, bus, watch)` listens until SIGTERM and removes its socket. `watch` comes from `rpcbin.stop_signals()`: call that before the first `fork`, see /skill:blood_use.
+`rpcbin.serve_until_told(server, bus, watch)` listens until SIGTERM and removes its socket. `watch` comes from `rpcbin.stop_signals()`: call that before the first `fork`, see /skill:blood_use. It needs `std.os.Libc`: `main` provides it, in a package with `ffi`.
 
 The socket is `rpcbin.socket_of(NAME)`: `~/hero/var/sockets/local/NAME/rpc_bin.sock`. Do not use another place. Beside a Rust service, take another name.
 

@@ -29,7 +29,7 @@ Choose the folder by **who uses the library**:
 
 ```blood
 Workspace {
-    toolchain: "0.0.28"
+    toolchain: "0.0.29"
     members: [
         "bin",
         "lib/my_core",
@@ -44,7 +44,7 @@ Workspace {
 }
 ```
 
-- `toolchain: "0.0.28"` pins the compiler version (no `v` prefix).
+- `toolchain: "0.0.29"` pins the compiler version (no `v` prefix).
 - `members` accepts explicit folders, single-level globs (`pkg/*`), or recursive globs (`pkg/**`). For `lib/`, **name each mirrored library explicitly** (`"lib/rpcbin"`) instead of `"lib/*"` so `make libs` knows what to mirror.
 - `grants` lives at the root (`workspace.blood`, or standalone `package.blood`) and approves capabilities/FFI needed by **transitive** dependencies.
 
@@ -129,10 +129,20 @@ blood pkg info NAME                    # show resolved metadata and caps for NAM
 
 ### Upgrading a Repo to a New Blood Toolchain
 
-1. Update `toolchain: "0.0.28"` in `workspace.blood`.
-2. Sync `blood_lib` first (`make libs`), then run `blood pkg update` (or `blood pkg lock`) so `.Blood` edges move to `refs/tags/v0.0.28`.
-3. Run `blood rewrite --to 0.0.28 --from 0.0.26 --allow-dirty --apply` for automated API renames.
+1. Update `toolchain: "0.0.29"` in `workspace.blood`.
+2. Sync `blood_lib` first (`make libs`), then run `blood pkg update` (or `blood pkg lock`) so `.Blood` edges move to `refs/tags/v0.0.29`.
+3. Run `blood rewrite --to 0.0.29 --from 0.0.28 --allow-dirty --apply` for automated API renames.
 4. Run `blood --all-errors check && blood test`.
+
+What 0.0.29 asks of a repo that comes from 0.0.28:
+
+| It says | Do |
+|---|---|
+| ``this call needs `std.os.Libc` `` | `std.os.from_raw` needs it now, and so do `rpcbin.serve*`, `webrpc.http.HttpApi.Live` and `ui_debug.run*`. Add it to the `needs` up to `main`, and there to `provide { std.os.Libc, std.sys.Host, ... }` |
+| `package does not declare capability .Ffi` | `ffi: Ffi {}` in the `package.blood` of that `main` |
+| `cannot provide layer X in a non-entry function without holding its service` | the function that provides X lacks what X needs: here `std.os.Libc` |
+| `direct dependency 'ui.web' requires allow_ffi: true` | add it to that `Dep` |
+| `lint[bool_param_flag]` on a private function | an enum, or allow it in `blood-lint.json` |
 
 What 0.0.28 asks of a repo that comes from 0.0.26:
 
@@ -161,6 +171,6 @@ Blood libraries are published directly via Git — no registry upload step:
 |---|---|---|
 | `undeclared_dep: X belongs to package Y, which package Z does not list in deps` | Direct reference to a sub-package (`ui.doc`, `ui.tokens`, `sql`, `xml`) missing from `package.blood` | Add `Dep { name: "Y", source: .Blood }` (or workspace name) to `deps` or `test_deps`, then `blood pkg lock` |
 | `exceeds its package.blood edge: transitive dep ... requires caps` | Missing transitive `Grant` or `Dep.caps` | Copy the printed `Grant { via: [...], caps: [...] }` into `workspace.blood` and re-run `blood pkg lock` |
-| `exceeds its package.blood edge: the ref pin (expected refs/tags/v0.0.28)` | `package.lock` still pinned to an older Blood toolchain tag | Run `blood pkg update` (or `blood pkg lock`) |
+| `exceeds its package.blood edge: the ref pin (expected refs/tags/v0.0.29)` | `package.lock` still pinned to an older Blood toolchain tag | Run `blood pkg update` (or `blood pkg lock`) |
 | `std.sys.Host is the whole machine, and only a program root grants it` | Another workspace member lists this package in `deps` | Move `pub fn main()` into a leaf `bin/` package and change the library function to `needs { std.sys.Host, ... }` |
 | `member ... is not inside the checkout` | `workspace.blood` references `../other_repo` or a symlink | Keep local packages inside the repo (`lib/`) or mirror via `blood_lib` (`lib/`) |
