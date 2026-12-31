@@ -28,6 +28,8 @@ See `/skill:blood_makefile` for the standard `Makefile` (`make install`) and `/s
 | `blood_reflex` | **`hreflex`** | `reflex.main` | `hero_reflex` in Blood, under the name `blood_reflex`. It can take the place of the Rust one with `make take-over` in its repo; not by itself |
 | `blood_proc` | **`hproc`** | `proc.main` | `hero_proc` in Blood, under the name `blood_proc`. It can take the place of the Rust one with `make take-over` in its repo; not by itself |
 | `blood_system_sal` | **`hsal`** | `sal.main` | `hero_system_sal` in Blood, under the name `blood_system_sal`: files, processes, commands, packages, containers and git as typed calls. It runs beside the Rust one |
+| `blood_indexer` | **`hindex`** | `indexer.main` | `hero_indexer` in Blood, under the name `blood_indexer`: full-text search with an engine of its own. It runs beside the Rust one |
+| `blood_embedder` | **`hembed`** | `embedder.main` | `hero_provider_embedder` in Blood, under the name `blood_embedder`: vectors, reranking, similarity, entities and keywords from local models. It runs beside the Rust one |
 | `blood_agent` | **`hagent`** | `agent.main` | The one agent for all work: personas and what they do |
 | `blood_oschema` | **`hoschema`** | `oschema.main` | OSchema-to-Blood code, client, and server generator CLI |
 
