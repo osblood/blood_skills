@@ -1,6 +1,6 @@
 # Blood Foundry
 
-Repositories with their history in one SQLite file each. `~/hero/code/blood_foundry` has the library (`core/`) and two programs: `hfoundry`, the server and the command line (`server/`), and `hfoundry_ui`, the window only (`ui/`). The files are the same as those of the Rust `hero_foundry`; the server is another one, with its own name and data.
+Repositories with their history in one SQLite file each. `~/hero/code/blood_foundry` has the library (`core/`) and one program: `hfoundry`, the server and the command line (`server/`). Its screens are happs in `services/blood_foundry/happs2/`, which Blood Navigator draws: `hnav --app blood_foundry/foundry`. The files are the same as those of the Rust `hero_foundry`; the server is another one, with its own name and data.
 
 ## Run
 
