@@ -28,8 +28,7 @@ State of 30 December 2026. Update a line when it changes.
 services/<name>/
 ├── service.otoml        name, title, what it needs
 ├── oschemas/<domain>/   what can be called: *.oschema, intent.otoml
-├── happs/<happ>/        the screens: happ.otoml, views/, widgets/, assets/
-├── happs2/<happ>/       the screens for the Blood Navigator (hnav), in the same form
+├── happs2/<happ>/       the screens, which hnav draws: happ.otoml, views/, widgets/, assets/
 ├── flows/<flow>/        the flows: flow.otoml, <flow>.hflow
 ├── oschema              a link to oschemas, only for the router of today. Not packed
 └── docs/                not packed
@@ -41,7 +40,7 @@ In `service.otoml`: `[[programs]]` has `dir = "server"`, and `[run]` has `args =
 
 ## Two programs per service: `<svc>` and `<svc>_ui`
 
-**Here Blood differs from Rust**, where the screens are only happs and there is one program (/skill:one_binary). A Blood service with a window has exactly **two installed programs**, and each has its own folder. One without a window, such as `hpub`, has only the first:
+**Here Blood differs from Rust**, where the screens are only happs and there is one program (/skill:one_binary). A Blood service with a window has exactly **two installed programs**, and each has its own folder. One without a window, such as `hpub`, has only the first. So do `hlab`, `hfoundry`, `hplanner`, `hbiz` and `hcode`: their screens are happs, which `hnav` draws. The two programs:
 
 | Program | Folder | What it is |
 |---|---|---|

@@ -14,7 +14,7 @@ See `/skill:blood_makefile` for the standard `Makefile` (`make install`) and `/s
 | `blood_communicator` | **`hcommunicator`**<br>**`hchat`**<br>**`hmail`**<br>**`hcal`**<br>**`hcontacts`** | `comm.main`<br>`chat_app.main`<br>`mail_app.main`<br>`calendar_app.main`<br>`contacts_app.main` | Personal communications service (`hcommunicator`) and four native desktop windows: chat, mail, calendar, and contacts |
 | `blood_planner` | **`hplanner`** | `planner.main` | Projects, boards, plans, money, and time: the service with its command line. Its window is a happ: `hnav --app hero_planner/planner` |
 | `blood_lab` | **`hlab`** | `lab.main` | Hero Lab workstation CLI and service, in Blood. Its window is a happ: `hnav --app blood_lab/lab` |
-| `blood_code` | **`hcode`**<br>**`hcode_ui`** | `workbench.main`<br>`code_ui.main` | Hero Code workbench: repos, files, changes, jobs, and skills (service & window) |
+| `blood_code` | **`hcode`** | `workbench.main` | Hero Code workbench: repos, files, changes, jobs, and skills: the service with its command line. Its window is a happ: `hnav --app blood_code/code` |
 | `blood_foundry` | **`hfoundry`** | `foundry_server.main` | Hero Foundry SQLite-backed repository server with its command line. Its window is a happ: `hnav --app blood_foundry/foundry` |
 | `blood_whiteboard` | **`hboard`**<br>**`hboard_ui`** | `whiteboard.main`<br>`hboard_ui.main` | Collaborative whiteboards: items, connectors, comments, votes, and versions (service & window) |
 | `blood_publisher` | **`hpub`** | `publisher.main` | Book discovery and live web publisher service & CLI |
@@ -35,7 +35,7 @@ See `/skill:blood_makefile` for the standard `Makefile` (`make install`) and `/s
 | `blood_agent` | **`hagent`** | `agent.main` | The one agent for all work: personas and what they do |
 | `blood_oschema` | **`hoschema`** | `oschema.main` | OSchema-to-Blood code, client, and server generator CLI |
 
-> **The service has the plain name, the window has `_ui`:** `hboard` is the server and the command line, `hboard_ui` is the window. **Never `_server`, `_app` or `_client`**, not for the file and not in hero_proc. Why there are two: /skill:blood_one_binary. A repo with one program uses the plain name (`hnav`, `hpub`). `hlab`, `hfoundry`, `hplanner` and `hbiz` have no `_ui` program: `hnav` draws their screens, the happs that the service carries. `blood_communicator` has a window for each of its parts: `hchat`, `hmail`, `hcal`, `hcontacts`.
+> **The service has the plain name, the window has `_ui`:** `hboard` is the server and the command line, `hboard_ui` is the window. **Never `_server`, `_app` or `_client`**, not for the file and not in hero_proc. Why there are two: /skill:blood_one_binary. A repo with one program uses the plain name (`hnav`, `hpub`). `hlab`, `hfoundry`, `hplanner`, `hbiz` and `hcode` have no `_ui` program: `hnav` draws their screens, the happs that the service carries. `blood_communicator` has a window for each of its parts: `hchat`, `hmail`, `hcal`, `hcontacts`.
 
 ### One name for one thing
 
