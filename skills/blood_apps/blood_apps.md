@@ -85,7 +85,20 @@ install: build ## Build and install $(NAME) into ~/hero/bin
 	@cp $(PROGRAM) $(BIN)/$(NAME).new && mv -f $(BIN)/$(NAME).new $(BIN)/$(NAME)
 ```
 
-## 4. Naming Rules for New Blood Apps
+## 4. Connect to the Build Master
+
+**Downloads need only `https://builds.twin.tf`. All else goes through `hero_router`:** the build master has no network node and no key of its own, and `hbuildmaster node` and `hbuildmaster at` do not exist.
+
+| You want | Use |
+|---|---|
+| an app that is built | `curl -fsSL https://builds.twin.tf/latest/install.sh \| sh -s -- hnav`, or `hlab service NAME --download` |
+| is my commit there? | `curl -fsS https://builds.twin.tf/latest/development/linux-x86_64/VERSIONS` |
+| builds, logs, start one, on its own machine | `hbuildmaster builds`, `log SID`, `build REPO` |
+| the same from another Hero | `hnav NAME:blood_buildmaster/builds`, or a call to `/NAME/blood_buildmaster/api/<domain>/rpc` at your own router. That Hero must give your router's key a grant; starting a build needs an admin |
+
+The Rust repos are built by the older farm: /skill:hero_build_farm. Details: `blood_buildmaster/docs/blood_buildmaster_manual/03_feature_guides/08_connect.md`.
+
+## 5. Naming Rules for New Blood Apps
 
 1. **Prefix with `h`** followed by a short, memorable lowercase name (`hnav`, `hoffice`, `hbiz`, `hcal`, `hchat`, `hmail`, `hcontacts`, `hplanner`, `hlab`, `hcode`, `hfoundry`, `hboard`, `hpub`, `hoschema`).
 2. **Never collide** with an existing name in the table above or with Rust `hero_*` binaries in `~/hero/bin`.
