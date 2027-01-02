@@ -24,8 +24,8 @@ Two nodes that have any way to each other tell each other their `edge://` addres
    Dep { name: "edge_seal", source: .Path { path: "../lib/edge_seal" }, allow_ffi: true },
    Dep { name: "node_program", source: .Path { path: "../lib/node_program" }, allow_ffi: true },
    ```
-3. `repo.mk`, target `openssl`: fill both `lib/mycelium_node/openssl` and `lib/edge_seal/openssl`. Copy the target from `blood_mycelium` or `blood_router`.
-4. `make libs openssl`, `blood pkg lock`, `make check`.
+3. Nothing for OpenSSL: hlab fills `openssl/` of each package that has one, on a Mac from the one of Homebrew.
+4. `make libs`, `blood pkg lock`, `make check`.
 
 **`main` provides three things, and functions between it and the node name them in `needs`:** `mycelium_node.Wires, edge_seal.Crypto, node_program.Udp`.
 

@@ -1,12 +1,11 @@
 # The Shared Libraries of Blood
 
-**All shared Blood code is in one repo, `blood_lib`, and lies once on a machine: `~/hero/code/blood_lib`, beside your repo.** Your Makefile names it by a relative path, `../blood_lib`, and `make` brings what you use into `lib/`.
+**All shared Blood code is in one repo, `blood_lib`, and lies once on a machine: `~/hero/code/blood_lib`, beside your repo.** hlab finds it by a relative path, `../blood_lib`, and every `make` brings what you use into `lib/`.
 
 Blood itself takes no package from outside the repo: not `../blood_lib/lib/rpcbin` in `members`, not as a `.Path`, and not through a link. So what comes from `blood_lib` into your `lib/` is a mirror: not in git, read-only, and made again at each `make`. That takes 0.1 second. Libraries of the repo itself are in `lib/` too, beside them: see *Libraries of your own repo*.
 
 | In your repo | What it is | In git |
 |---|---|---|
-| `lib.mk` | the targets below; the same file in every repo, from `blood_lib/scripts/` | yes |
 | `lib/<name>`, shared | the mirror | **no** |
 | `lib/<name>`, named in `lib.own` | a library of this repo | yes |
 | `lib.own` | the names of those, one on a line. Only when there are any | yes |
@@ -71,9 +70,8 @@ Does a second repo need it? Move it to `blood_lib`, and take it out of `lib.own`
 1. Look whether `vendor/` holds changes that `blood_lib` does not have: `diff -r vendor/rpcbin ../blood_lib/lib/rpcbin`. Bring those to `blood_lib` first.
 2. `git rm -r vendor`, and take `vendor/` out of scripts and `.Path` lines.
 3. In `workspace.blood`: `vendor/rpcbin` becomes `lib/rpcbin`, and so on.
-4. Copy `lib.mk` and add `/lib/` to `.gitignore`:
-   `cp ../blood_lib/scripts/lib.mk lib.mk && printf '\n/lib/\n' >> .gitignore`
-5. The Makefile: take the standard one (/skill:blood_makefile). A Makefile of its own gets `include lib.mk` **after its first target**, and `libs` before every target that calls `blood`.
+4. Add `/lib/` to `.gitignore`: `printf '\n/lib/\n' >> .gitignore`
+5. Write `hlab.toml` and take the standard Makefile (/skill:blood_makefile). A repo that keeps a Makefile of its own copies `blood_lib/scripts/lib.mk`, has `include lib.mk` **after its first target**, and `libs` before every target that calls `blood`.
 6. `make libs && blood pkg lock && make check`, the integration tests, and `make push M='...'`.
 
 BloodHeroUI goes the same way: `lib/hero_core`, `lib/hero_theme`, `lib/hero`, `lib/hero_scene` and `lib/hero_capture` come from `poraui`. One with changes of your own goes in `lib.own`.

@@ -72,6 +72,6 @@ Rules for the two:
 - [ ] the library `command_line` comes from `blood_lib` (/skill:blood_lib), and `main` calls `command_line.standard(..)` first. A copied `command_line.blood` is gone
 - [ ] hero_proc runs `<name> --server`, registered by the program itself
 - [ ] name and data folder are no arguments any more. A test that needs another name gets a build of its own, or a variable that only the test sets
-- [ ] the Makefile is the standard one, with the rest in `repo.mk` (/skill:blood_makefile)
+- [ ] `hlab.toml` names the programs, and the Makefile is the standard one (/skill:blood_makefile)
 - [ ] `gen/carried.*` and `stamp.blood` are not in Git, and `<name> --version` shows the commit after a clean build
 - [ ] `hero_repo.toml` has one `[[services.binaries]]`, with `server_args = ["--server"]`

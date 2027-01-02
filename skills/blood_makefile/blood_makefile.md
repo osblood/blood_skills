@@ -1,88 +1,83 @@
-# The Standard Makefile, for Blood
+# Building a Blood repo: `hlab make`
 
-**It is the same file in every Blood repo, and its targets have the names of the Rust one.** So `make build`, `make test` and `make run` do what you expect, in any Hero repo. The Rust one (/skill:one_binary_makefile) builds with `lab` and cargo, which cannot build Blood.
-
-The file: [Makefile](./resources/Makefile).
+**`hlab.toml` says what is in a repo, and `hlab` knows how it is built.** There are no rules in a repo any more: `Makefile` is the same few lines everywhere and hands each word on, so `make build` and `hlab make build` are one and the same. The Rust repos have the same words (/skill:one_binary_makefile), with `lab` and cargo behind them.
 
 ```bash
-cp ~/hero/code/blood_skills/skills/blood_makefile/resources/Makefile ~/hero/code/<repo>/Makefile
-cp ~/hero/code/blood_lib/scripts/lib.mk ~/hero/code/<repo>/lib.mk
-cd ~/hero/code/<repo> && make && make -n build test run
+hlab make                      # what there is to do in this repo
+hlab make check                # what must be good before a push
+hlab make release --dry-run    # the commands, without running them
 ```
 
-A new service gets it by itself (/skill:blood_service).
+A new service gets both files by itself (/skill:blood_service). In a repo that is there: write `hlab.toml`, then `cp ../blood_lib/scripts/thin.mk Makefile`.
 
 ## What it can do
 
-| Group | Targets |
+| You want | Word |
 |---|---|
-| Build | `libs` `gen` `build` `release` `install` |
-| Check and test | `libs-check` `gen-check` `lint` `check` `test` `test-integration` `test-compat` `test-all` |
-| Run | `run` `run-fg` `start` `stop` `restart` `status` `logs` `info` |
-| Repo | `libs-pushed` `push` |
+| does it work | `test`. `test PACKAGE`, or `-k TEXT` for some |
+| the programs, quickly built; or as they go to others | `build`, `release`. Only windows: `windows`; only for a browser: `web` |
+| installed and running | `install`, `run`; `start` `stop` `restart` `status` `info` `logs` |
+| good before a push | `check` = `gen` `gen-check` `lint` `test` and types |
+| against what runs here; beside Rust; all | `test-integration`, `test-compat`, `test-all` |
+| the tests of a window; each scene as a picture | `test-windows`, `pictures` |
+| the books in `docs/` | `docs-check`, `docs-build` |
+| what is missing on this machine | `setup`, `setup-check` |
+| another branch of the shared libraries | `make build LIB_BRANCH=<name>`: /skill:blood_lib. Nothing is pinned |
+| commit and push | `make push M='why'`. It commits **everything** in the checkout: look at `git status` first. It stops when `blood_lib` is not pushed |
 
-| You want | Command |
-|---|---|
-| does it compile, and does it work | `make test` |
-| the program, quickly built | `make build` |
-| the program installed and running | `make run` |
-| what must be good before a push | `make check` |
-| another branch of the shared libraries | `make build LIB_BRANCH=<name>`: /skill:blood_lib. Nothing is pinned: it is always the newest of the branch |
+`build`, `test`, `lint`, `release` and `check` bring `lib/` and `gen/` up to date first.
 
-`make build`, `test`, `lint`, `release` and `check` run `make libs` and `make gen` first, so `lib/` is always what `../blood_lib` has, and `gen/` belongs to the schemas.
+## `hlab.toml`
 
-## What differs from Rust
+```toml
+# blood_cad: the service and its window.
 
-| Rust | Blood |
-|---|---|
-| `lab build`, on the farm if wanted | `blood build`, on this machine. No `WHERE`, `PLATFORMS` or `download`. The farm builds a Blood repo too, by calling this Makefile (`make build`), for Linux x86_64 |
-| `lab service` starts and stops | the program does it itself: `<name> --start` |
-| `fmt` | none |
-| `build-ui` | none: the screens are happs |
-| tests in `crates/<name>_tests/` | `*_tests.blood` beside the code, `integration_test/run.sh`, `compatibility_test/run.sh` |
+[[program]]
+name = "hcad"
+dir = "server"
 
-`make push` uses `lab repo push`, as everywhere. It commits **everything** in the checkout: look at `git status` first. It stops when `blood_lib` is not pushed.
+[[program]]
+name = "hcad_ui"
+dir = "ui"
+kind = "window"
 
-## `repo.mk`: what is special here
+[[pictures]]
+program = "hcad_ui"
+scenes = ["empty", "part"]
 
-Optional. Settings and extra targets, never a standard target again.
-
-```make
-# blood_router: the contract of hero_router, and another folder for its tests
-NAME     = hrouter
-CONTRACT = hero_router
-INTEGRATION_CMD = $(MAKE) --no-print-directory -C integration_tests
-
-##@ blood_router
-.PHONY: contract
-contract: ## Copy the contract again from ../hero_router. Commit it by itself
-	@rsync -a --delete ../hero_router/services/hero_router/ services/hero_router/
+[[task]]
+name = "contract"
+line = "Copy the contract again from ../hero_cad. Commit it by itself"
+run = [["rsync", "-a", "--delete", "../hero_cad/services/hero_cad/", "services/hero_cad/"]]
 ```
 
-| Setting | Default |
+| Key of a `[[program]]` | What it says |
 |---|---|
-| `NAME` | the first folder in `services/`. Set it when that is a contract of a Rust service |
-| `DIR`, `PKG` | `server`, and the name in its `package.blood` |
-| `ROOT` | `$(PKG)`. Set when the binary entry package (`$(ROOT).main`) is separate from `$(PKG)` (for example `blood_lab`: `PKG = lab`, `ROOT = lab_bin`) |
-| `CONTRACT` | `NAME`. The folder in `services/`, when that has the name of the Rust service: `blood_planner` has `CONTRACT = hero_planner` |
-| `SCHEMAS` | `services/<CONTRACT>/oschemas` |
-| `BUILD_CMD`, `RELEASE_CMD` | `blood build` of `$(ROOT).main` into `target/$(NAME)`. Set both when the one program has the window in it, as `blood_meet` does: `build_window.py`, see below. The build machines call `make release`, so a target of your own beside it is not enough |
-| `INTEGRATION_CMD`, `COMPAT_CMD` | the two `run.sh` above, when they are there |
+| `name`, `dir` | the program in `target/`, and the folder of its package |
+| `kind` | `server` (default), `window`, `web`, `tool` (a program without a contract), `schemas` (only `gen/`, no program) |
+| `contract` | the folder in `services/`. Only when there is more than one |
+| `root` | the package with `main`, when it is another than the one in `dir` and is not found by itself |
+| `only`, `install`, `late` | `"linux"` or `"macos"`; `false` leaves it out of `install`; a window that also starts without the window libraries |
 
-Window binaries in `repo.mk` (the `ui` / `app` targets) must call `$(BLOOD_LIB)/scripts/build_window.py <pkg>.main target/<bin>` instead of `$(BLOOD) build` directly so builds work identically on macOS and Linux.
+On top of the file, before the first `[`: `lint = "errors"`, `guard = true`, `oschema = "scripts/x.sh"` and `after_gen = [["scripts/x.sh"]]`. `[env]` has names and values for every step. All keys: page *Daily workflows* in the manual of `blood_lab`.
+
+**What only this repo does is a `[[task]]`.** `run` is a list of programs with their arguments, and no shell. Needs it a shell, then it is a file in `scripts/`. `after` names what has to be done first. A task named `test-integration`, `test-compat` or `test-windows` takes the place of the usual one.
 
 ## Rules
 
-1. **Never change the `Makefile` in a repo.** Change it here, raise its version, and copy it to all repos.
-2. **The commit goes in only when all is committed.** `make` writes it in `<DIR>/stamp.blood`, and that file is not in Git. Neither is `gen/carried.*`, which has the commit inside: **a file in Git cannot hold its own commit**. When it is tracked, each build changes it, and the next one finds something that is not committed.
-3. **A target has a `##` text,** or `make` does not show it.
-4. **No secrets, addresses or machine names,** and no target that deletes data.
+1. **Never change the `Makefile` of a repo.** It is `blood_lib/scripts/thin.mk`, the same everywhere.
+2. **Two repos need the same step? Then it belongs in hlab** (`blood_lab/packages/build`), not in two files `scripts/`.
+3. **The commit goes in only when all is committed.** It is in `<dir>/stamp.blood`, which is not in Git. Neither is `gen/carried.*`.
+4. **No secrets, addresses or machine names,** and no task that deletes data.
+
+## Which hlab builds
+
+`blood_lib/scripts/hlab.sh` finds it: `HLAB`, then `~/hero/bin/hlab`, then the newest of the farm, kept in `~/.cache/hlab`. So a machine with nothing on it, as a builder of the farm, can build a repo too.
+
+`blood_lab` (hlab itself), `blood_lib` and `blood_oschema` have a full Makefile and no `hlab.toml`: when hlab does not work, those still can be built. `blood_foundry` and `blood_office` have one of their own.
 
 ## Check all repos
 
 ```bash
-S=~/hero/code/blood_skills/skills/blood_makefile/resources/Makefile
-for d in ~/hero/code/blood_*/services; do r=$(dirname $d); cmp -s $S $r/Makefile && echo "ok      $r" || echo "differs $r"; done
+cd ~/hero/code; for f in blood_*/hlab.toml; do d=${f%/*}; cmp -s blood_lib/scripts/thin.mk $d/Makefile && echo "ok      $d" || echo "differs $d"; done
 ```
-
-Of 30 December 2026: `blood_foundry` and `blood_office` have a Makefile of their own with the same target names, and `blood_oschema` makes no service.

@@ -18,8 +18,7 @@ find . -type f | while read -r f; do
     chmod --reference="$f" "$to"
 done
 [ -e "$repo/services/$name/oschema" ] || ln -s oschemas "$repo/services/$name/oschema"
-[ -e "$repo/Makefile" ] && echo "kept $repo/Makefile" || cp "$from/blood_makefile/resources/Makefile" "$repo/Makefile"
-[ -e "$repo/lib.mk" ] || cp "$HOME/hero/code/blood_lib/scripts/lib.mk" "$repo/lib.mk"
+[ -e "$repo/Makefile" ] && echo "kept $repo/Makefile" || cp "$HOME/hero/code/blood_lib/scripts/thin.mk" "$repo/Makefile"
 make --no-print-directory -C "$repo" libs BLOOD_LIB="$HOME/hero/code/blood_lib"
 [ -e "$repo/package.lock" ] || (cd "$repo" && "$(command -v blood || echo "$HOME/.local/blood/blood")" pkg lock)
 echo "made $name in $repo. Now: cd $repo && make build"

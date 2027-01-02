@@ -46,7 +46,7 @@ It needs Blood 0.0.29 (/skill:blood_install), the checkouts `blood_oschema` and 
 │   ├── <domain>_rules.blood   yours: what a row must obey
 │   ├── gen/                   made by `oschema`, not in Git
 │   └── stamp.blood            made by make: the commit, not in Git
-├── lib.mk                     where the shared libraries come from: always the newest of the branch
+├── hlab.toml, Makefile        what is built here, and the few lines that call `hlab make`
 ├── lib/{rpcbin,store,command_line}   brought from ../blood_lib by make, not in Git
 └── integration_test/run.sh
 ```
@@ -64,7 +64,7 @@ It needs Blood 0.0.29 (/skill:blood_install), the checkouts `blood_oschema` and 
 
 ## An existing Rust service in Blood
 
-1. Copy the contract, under its own name, and set `CONTRACT = <name>` in `repo.mk` (/skill:blood_makefile): `rsync -a --delete ~/hero/code/<rust_repo>/services/<name>/ services/<name>/`, and commit that by itself.
+1. Copy the contract, under its own name, and name the program in `hlab.toml` (/skill:blood_makefile): `rsync -a --delete ~/hero/code/<rust_repo>/services/<name>/ services/<name>/`, and commit that by itself.
 2. `target/bin/oschema ids services/<name>/oschemas <name>` in `blood_oschema` gives each method id. They must be those of Rust.
 3. `make gen`, then write the methods. What is not written answers *not made yet*, so you can go domain by domain.
 4. Let one list of calls run against both, and compare the answers line by line. See `blood_business/compatibility_test`: one Python file for each domain, the same calls to both through hero_router, and a call that both refuse for its form counts as a mistake in the list. Or `blood_planner/compatibility_test`, with a client in Blood.
