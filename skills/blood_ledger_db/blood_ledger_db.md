@@ -25,8 +25,9 @@ Entry = {
 ```
 
 - `[rootobject]` in the comment above a struct creates an OSIS table with an automatic deterministic `sid: Option<str>` primary key and generated read RPCs (`<row>_get`, `<row>_list`, `<row>_list_full`, `<row>_find`, `<row>_count`).
+- Enums use string-union syntax (`Status = "open" | "closed"`), generating PascalCase Blood variants (`.Open`, `.Closed`).
 - Generated row **write** RPCs (`*_set`, `*_delete`) are blocked on the ledger because `Work.own()` only admits your service's explicit methods.
-- Optional per-row validation invariants live in `app/<domain>_rules.blood` via `impl store.Rules for MyRow { fn before(mut x: Self) fails { rpcbin.Fault } { ... } }`.
+- Every new `[rootobject]` must have an `impl store.Rules for MyRow {}` line added manually in `app/<domain>_rules.blood` (created once by `oschema gen`), where you may optionally implement `fn before(mut x: Self) fails { rpcbin.Fault }` to enforce row-level invariants.
 
 ## 3. `store` query & mutation reference
 

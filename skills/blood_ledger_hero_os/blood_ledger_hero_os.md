@@ -44,16 +44,17 @@ hnav --app hero_router/ledgers             # wallet, address, pending -32090 app
 ```
 
 Key rules for ledger `hview` screens:
-- Fetch the user's address in an `action` via `hero_router.ledgers.key_address()` and pass it to `@readonly` queries.
-- Map error `-32090` to a toast telling the user to approve in *Ledgers* and click again.
-- Use `on click` on buttons (not form `on submit`).
+- `happ.otoml` uses OTOML (`O:` on line 1, `format = "hero.happ/1"`, `[needs]` listing `services = ["<app>", "hero_router"]`, `rpc = ["<app>.<domain>.*", "hero_router.ledgers.key_address"]`, `mutating = true`).
+- Fetch the user's address in an `action` via `hero_router.ledgers.key_address()` (polled with `every 1s` while `me == ""`) and guard user queries with `when me != ""`.
+- Map error `-32090` on a single-line `fn`: `fn told(code: int, m: string) -> string = code == -32090 ? "Say yes in Ledgers, then click again." : m`.
+- Use `on click` on buttons (not form `on submit`), and always validate with `hnav --check services/<app>/happs2/<screen>`.
 - Security model: `hrouter` trusts local node screens (binary hash-checked) or requires a strict majority of remote nodes to match. Ledger screens are sandboxed to `/<group>/hero_router/` and can only call apps of their ledger plus read-only wallet status—never approve their own calls or access other Hero services.
 
 ## 3. Standalone `hledger client` vs `hrouter`
 
 - Use **`hrouter` ledger groups** on Hero OS machines for unified routing, `hnav` UIs, and Hero tooling.
 - Use **`hledger client`** on headless servers/CI or when an automation agent needs an isolated signing identity with a tight `--free`/`--pay-a-day` budget.
-- Use **`hledger client add NAME --own`** to run an additional full router + Mycelium identity on a Hero OS machine.
+- Use multiple named **`hledger client add <name> --start start.json`** processes (each gets its own keypair, limits, and Mycelium node) when you need separate identities alongside a Hero OS machine's default `hrouter` key.
 
 ## 4. Bridging off-chain Hero services with `hflow`
 

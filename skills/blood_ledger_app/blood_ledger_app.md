@@ -49,22 +49,37 @@ For multi-domain apps (see `blood_ledger/examples/registers/main.blood`), provid
 3. Your `Work.fact("payout", sid)` returns `on_ledger.app.Fact { height: x.height, value: rpcbin.Bin { bytes: rpcbin.pack(on_ledger.ToPay { to: x.to, amount: x.amount }) } }`.
 4. Anyone calls `coin.collect(app="<app>", payout_sid=sid)`; `coin` records `Collected` and transfers funds from `app:<app>` to `to` once.
 
-## 4. Determinism rules (non-negotiable)
+## 4. Smart contract patterns & determinism rules
 
-- **Integer math only** (no floats); use smallest units (e.g. `1 GLD = 1_000_000_000`).
-- **Check before add/mul** to prevent overflow panics (3 crashes on one call trigger a broken-call vote).
-- **Bound all loops, string lengths, and list sizes** (blocks exceeding `60s + 50ms/call` are killed).
-- **Use block time only**: `(std.sys.Clock.wall().ns / 1000000).to_u64()` via `TurnClock`.
-- **Never change an existing method signature or `[rootobject]` field type** once deployed—add a new method or row type beside it.
+- **No reentrancy / pull-only cross-app transfers:** co-locate tightly coupled domains in one app binary for atomic intra-block calls; across separate apps use immutable `Work.fact()` + `on_ledger.Ledger.fact()` (zero reentrancy).
+- **Deadlines & lazy expiration (no cron):** store `ends_at: u64` (ms), compute status lazily from `now()` = `(std.sys.Clock.wall().ns / 1000000).to_u64()` on reads/writes, and expose permissionless `close`/`expire` methods after `now() >= ends_at`.
+- **Overpayment & pull-based refunds:** never loop-push payouts; record a `PendingRefund` row and expose `claim_refund() -> Payout` (setting balance to `0` first) followed by `coin.collect`.
+- **M-of-N multisig / oracle quorum:** store `signers: [str]` + `threshold: u64` and collect distinct signer addresses in `approvals: [str]`; emit `Payout` or accept the sorted median once `approvals.len() >= threshold`.
+- **Commit-reveal for hidden inputs:** accept `sha256("$choice:$salt")` before `commit_ends_at`, verify the preimage during the reveal window.
+- **Determinism (non-negotiable):** integer math only (no floats; `1 GLD = 1_000_000_000`); check before add/mul to prevent overflow panics; bound all loops, string lengths, and list sizes (blocks > `60s + 50ms/call` are killed); never change an existing method signature or `[rootobject]` field type once deployed.
+- **CEL note:** OSchema Blood apps work today; dynamic user-authored CEL rule rows are planned, not built yet.
 
-## 5. Unit testing without a ledger
+## 5. OSchema & build gotchas (avoid first-app errors)
+
+1. **Enum syntax:** use string-union syntax `JobStatus = "open" | "delivered" | "released"` (NOT `enum { ... }`). `oschema gen` generates PascalCase Blood variants (`.Open`, `.Delivered`, `.Released`).
+2. **`app/<domain>_rules.blood`:** `oschema gen` creates this file only ONCE and never overwrites it. Every time you add a new `[rootobject]` struct to `.oschema`, manually add `impl store.Rules for <Row> {}` (with optional `fn before(mut x: Self) fails { rpcbin.Fault }`) to `app/<domain>_rules.blood`.
+3. **Single-argument RPC rule:** multi-parameter methods must wrap fields in an input struct (`open_job(input: OpenJobInput) -> Job` → JSON-RPC `{"input":{...}}`); single-scalar methods pass directly (`release(job_sid: str)` → `{"job_sid":"..."}`); zero-arg methods take `{}`.
+4. **Required `needs { ... }`:** declare `needs { sql.Db, store.Place, std.sys.Clock, rpcbin.Caller, on_ledger.Ledger }` on `<Domain>Api.Live` (never `std.sys.Net`, `std.sys.Random`, or `std.sys.Process`).
+
+## 6. Unit testing without a ledger
 
 Follow `template/app/@app@_tests.blood` and `examples/names/names_tests.blood`:
 - Provide `sql.sqlite.Memory`, `store.Place.Memory(NAME, mem)`, `on_ledger.TurnClock(turn)`, `rpcbin.Caller.Is(by)`, and a stub `on_ledger.Ledger` layer (implement `fact()` with an in-memory `Vec<on_ledger.Paid>` when testing `coin` flows).
 - Wrap each test call in `let mark = store.Place.mark()` and call `store.Place.back(mark)` on error so test rollback matches real ledger execution.
 - Run `make check && make test`.
 
-## 6. Live upgrades (`v1` → `v2`)
+## 7. Embedded `happs2/` UI screen (optional)
+
+Put `happ.otoml` (`O:` OTOML, `format = "hero.happ/1"`, `services = ["<app>", "hero_router"]`, `rpc = ["<app>.<domain>.*", "hero_router.ledgers.key_address"]`) and `views/main.hview` under `services/<app>/happs2/<screen>/`.
+- Keep `fn` definitions on a single line (`fn told(code: int, m: string) -> string = code == -32090 ? "..." : m`).
+- Validate with `hnav --check services/<app>/happs2/<screen>`.
+
+## 8. Live upgrades (`v1` → `v2`) & multi-admin production release
 
 1. Gate new methods with `on_ledger.since(2)?` at the top.
 2. For changed rules in an existing method, branch on `(std.text.parse_u64(on_ledger.Ledger.version()) ?? 0) >= 2`.
@@ -77,4 +92,17 @@ Follow `template/app/@app@_tests.blood` and `examples/names/names_tests.blood`:
    make try VERSION=2 LATER=40       # schedules v2 activation 40 blocks ahead
    ~/hero/code/blood_ledger/scripts/dev.sh same <app>
    ```
-6. Production release: `make release`, compute `sha256sum target/h<app>`, place binary on validator nodes, and as an app admin run `hledger app set <app> --version 2 --from-height <H> --sha256 <sha>`.
+6. Production release: build per-platform binaries (`make release` for `linux-x86_64`, `linux-arm64`, `macos-arm64`), pin on build master (`hbuildmaster keep <SHA256> <WHO>`, or host at `hledger run --from` URL), and as a ledger admin run:
+   ```bash
+   hledger app <app> \
+     --node <node_sock_name> \
+     --key ~/admin.key \
+     --admin <APP_ADMIN_ADDR> \
+     --version 2 \
+     --height <FUTURE_HEIGHT> \
+     --commit <GIT_SHA> \
+     --binary linux-x86_64=target/h<app>
+   ```
+   - Repeat `--admin` for multiple app admins; repeat `--binary` per architecture (`linux-x86_64`, `linux-arm64`, `macos-arm64`).
+   - Omit `--version` and `--binary` to update only an app's admin list.
+   - On ledgers founded with `--admins-needed N`, `N` distinct ledger admins each run the exact same `hledger app` command with their own `--key` until threshold `N` activates it.

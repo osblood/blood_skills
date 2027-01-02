@@ -15,11 +15,12 @@ Related language and platform skills: `/skill:blood`, `/skill:blood_use`, `/skil
 
 ## Mental model in 60 seconds
 
-1. **Consensus (`hledger`):** permissioned writers (use at least 4 nodes; BFT quorum needs `> 2/3` of writers) agree on ordered blocks of signed calls and verify every app binary by SHA-256 before spawning it.
-2. **Identity:** every write call is signed by a client or `hrouter` with **both** Ed25519 and ML-DSA-65. Every node re-verifies both signatures during block execution and passes the verified 64-hex address to `on_ledger.caller()?`. Reads (`@readonly` and generated `*_get`/`*_list` row queries) are unsigned and anonymous.
-3. **Database:** each app replays committed blocks from block 1 into `sql.sqlite.Memory` + `store.Place.Memory` and computes a SHA-256 Merkle root (`ledger.Tree`) per block. Failed calls roll back atomically via `store.Place.back(mark)`.
-4. **Determinism:** `Work.answer` strips network, host filesystem, randomness, and wall clock. Time comes from `TurnClock` (committed block timestamp); `std.sys.Fs` is `MemFs`.
-5. **Hero OS & standalone:** works standalone (`hledger client` exposing `rpc.sock` + `rpc_bin.sock` with built-in Mycelium) or inside Hero OS (`hrouter` `/<group>/<app>/api/<domain>/rpc` + `hnav --app <group>:<app>/<screen>`).
+1. **Smart contracts = OSchema Blood apps:** on Blood Ledger, an OSchema app *is* a smart contract (deterministic state machine + typed ABI + `msg.sender` = `on_ledger.caller()` + `block.timestamp` = `TurnClock` + `block.number` = `Ledger.height()` + atomic rollback + zero gas fees + zero reentrancy). OSchema Blood apps work today; dynamic user-authored CEL rule rows are a planned design and NOT built yet.
+2. **Consensus (`hledger`):** permissioned writers (use at least 4 nodes; BFT quorum needs `> 2/3` of writers) agree on ordered blocks of signed calls and verify every app binary by SHA-256 before spawning it.
+3. **Identity:** every write call is signed by a client or `hrouter` with **both** Ed25519 and ML-DSA-65. Every node re-verifies both signatures during block execution and passes the verified 64-hex address to `on_ledger.caller()?`. Reads (`@readonly` and generated `*_get`/`*_list` row queries) are unsigned and anonymous.
+4. **Database:** each app replays committed blocks from block 1 into `sql.sqlite.Memory` + `store.Place.Memory` and computes a SHA-256 Merkle root (`ledger.Tree`) per block. Failed calls roll back atomically via `store.Place.back(mark)`.
+5. **Determinism:** `Work.answer` strips network, host filesystem, randomness, and wall clock. Time comes from `TurnClock` (committed block timestamp); `std.sys.Fs` is `MemFs`.
+6. **Hero OS & standalone:** works standalone (`hledger client` exposing `rpc.sock` + `rpc_bin.sock` with built-in Mycelium) or inside Hero OS (`hrouter` `/<group>/<app>/api/<domain>/rpc` + `hnav --app <group>:<app>/<screen>`).
 
 ## Reference examples in `blood_ledger`
 

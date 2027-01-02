@@ -47,7 +47,7 @@ Before shipping any ledger app, verify every single item:
 Local processes under the same OS account share access to client sockets (`~/hero/var/sockets/<name>/`) and `hrouter`. Protect keys with:
 - `hledger client add <name> --start start.json --free <N> --pay-a-day <AMT>`
 - `hrouter` group `rules`: `ask_above`, `most_a_day`, `calls_a_day` (unlisted write methods always ask).
-- Separate untrusted users onto separate OS accounts (or separate Heroes); use `hledger client add NAME --own` for separate identities on Hero OS.
+- Separate untrusted users onto separate OS accounts (or separate Heroes); every `hledger client add <name> --start start.json` already creates its own keypair, limits, and built-in Mycelium node for separate identities on one machine.
 - Handle `-32090` (waiting for user yes — approve via `hledger client yes <name> <id>` or `hnav --app hero_router/ledgers` and retry within 10 minutes) and `-32091` (denied — abort).
 
 ## 6. Required negative tests
