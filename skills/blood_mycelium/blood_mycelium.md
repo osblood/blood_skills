@@ -29,7 +29,7 @@ Two nodes that have any way to each other tell each other their `edge://` addres
 
 **`main` provides three things, and functions between it and the node name them in `needs`:** `mycelium_node.Wires, edge_seal.Crypto, node_program.Udp`.
 
-Examples that work: `blood_mycelium/server/main.blood` (a service), `blood_router/server/mycelium_live.blood` (settings that are kept), `blood_videoconf/ui/far.blood` and `run_with_node` in `ui/main.blood` (a window, sound and pictures).
+Examples that work: `blood_mycelium/server/main.blood` (a service), `blood_router/server/mycelium_live.blood` (settings that are kept), `blood_meet/ui/far.blood` and `run_with_node` in `ui/main.blood` (a window, sound and pictures).
 
 ## Switch it on
 

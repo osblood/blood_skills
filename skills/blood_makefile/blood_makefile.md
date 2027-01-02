@@ -66,7 +66,7 @@ contract: ## Copy the contract again from ../hero_router. Commit it by itself
 | `ROOT` | `$(PKG)`. Set when the binary entry package (`$(ROOT).main`) is separate from `$(PKG)` (for example `blood_lab`: `PKG = lab`, `ROOT = lab_bin`) |
 | `CONTRACT` | `NAME`. The folder in `services/`, when that has the name of the Rust service: `blood_planner` has `CONTRACT = hero_planner` |
 | `SCHEMAS` | `services/<CONTRACT>/oschemas` |
-| `BUILD_CMD`, `RELEASE_CMD` | `blood build` of `$(ROOT).main` into `target/$(NAME)`. Set both when the one program has the window in it, as `blood_videoconf` does: `build_window.py`, see below. The build machines call `make release`, so a target of your own beside it is not enough |
+| `BUILD_CMD`, `RELEASE_CMD` | `blood build` of `$(ROOT).main` into `target/$(NAME)`. Set both when the one program has the window in it, as `blood_meet` does: `build_window.py`, see below. The build machines call `make release`, so a target of your own beside it is not enough |
 | `INTEGRATION_CMD`, `COMPAT_CMD` | the two `run.sh` above, when they are there |
 
 Window binaries in `repo.mk` (the `ui` / `app` targets) must call `$(BLOOD_LIB)/scripts/build_window.py <pkg>.main target/<bin>` instead of `$(BLOOD) build` directly so builds work identically on macOS and Linux.
