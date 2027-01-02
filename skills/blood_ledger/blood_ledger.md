@@ -2,6 +2,15 @@
 
 `blood_ledger` (`hledger`) is a quantum-safe (Ed25519 + ML-DSA-65), permissioned BFT ledger written in Blood. Every app on the ledger is an ordinary OSchema Blood service running beside `hledger` with a deterministic in-memory SQLite + `store` state machine, cryptographic caller identity, and optional embedded `happs2/` UI screens.
 
+## Two ways to program on Blood Ledger (choose the right layer)
+
+| Layer | Where it runs | Use it for |
+|---|---|---|
+| **Blood app** (`/skill:blood_ledger_app`) | Inside consensus on every validator node (`sql.sqlite.Memory` + `store`, Merkle root) | Shared rules, `coin` custody/escrow, `on_ledger.caller()` auth, roles/groups, M-of-N quorums, immutable `fact()` proofs. Zero network/secrets/IO; updates require versioned binary rollout (`on_ledger.since`). |
+| **`hflow` flow** (`/skill:hflow` + `/skill:blood_ledger_hero_os`) | Off-ledger on your Hero's `hero_reflex` engine, targeting `<group>` via `node <group>` through `hrouter` | Multi-step cross-app orchestration (`coin.transfer` → `escrow.open_job` → `hero_db`), external APIs/email/AI/`blood_foundry`, private data, reporting, and multi-Hero oracle workers. Instant `check_document` → `flow_import` → `run_flow`; bounded by `hrouter` spending rules (`-32090`). |
+
+Best practice for real products: keep minimal custody and verification rules in a small **Blood app**, and orchestrate external services, private DBs, and multi-block workflows in **`hflow`** beside it.
+
 ## Subskills (load what your task needs)
 
 | Subskill | Load when you need to… |

@@ -56,10 +56,14 @@ Key rules for ledger `hview` screens:
 - Use **`hledger client`** on headless servers/CI or when an automation agent needs an isolated signing identity with a tight `--free`/`--pay-a-day` budget.
 - Use multiple named **`hledger client add <name> --start start.json`** processes (each gets its own keypair, limits, and Mycelium node) when you need separate identities alongside a Hero OS machine's default `hrouter` key.
 
-## 4. Bridging off-chain Hero services with `hflow`
+## 4. Programming on the ledger with `hflow` (`hero_reflex`)
 
-Ledger methods cannot make network calls or read private data. Put side effects in `.hflow` flows (`/skill:hflow`) on `blood_reflex`:
-- **Off-chain → Ledger:** react to a webhook, schedule, or `blood_foundry` event, then call `/<group>/<app>/api/<domain>/rpc` under a bounded rule (verify the bridge address inside the app with `on_ledger.only(...)`).
+Ledger Blood apps cannot make network calls, read private data, or span two separate apps in one call. Use `.hflow` flows (`/skill:hflow`) on `hero_reflex` whenever you need off-ledger orchestration, multi-block cross-app workflows, or Hero OS integrations:
+- **Discover typed signatures:** `curl -s --unix-socket ~/hero/var/sockets/local/hero_router/rpc.sock http://local/<group>/<app>/hflow/<domain>/interface.hflow`.
+- **Target the ledger group with `node <group>`** on each ledger step (e.g. `paid = coin.coin.transfer(...)` with `node workledger`, followed by `escrow.escrow.open_job(...)` with `node workledger` and `after paid` so it runs in a later block).
+- **Never embed `bash`/`curl`/`python` scripts in `.hflow`:** call typed OpenRPC methods directly and verify with `check.check_document` before `define.flow_import` / `run.run_flow`.
+- **Guardrails:** set `hrouter` spending `rules` first; pass `"allow_mutating": false` for read-only agent flows; pass `"sealed": true` when mixing private `blood_db` data with ledger data (blocks AI services); use `loop ... max N delay 2s until ...` instead of sleeps.
+- **Multi-Hero oracles:** run the same `.hflow` flow on `N` independent Heroes so each submits a signed observation to an M-of-N Blood ledger app.
 - **Ledger → Off-chain:** poll `@readonly` endpoints, mirror into `blood_db` (`/skill:hero_db`) or `blood_indexer`, store large artifacts in `blood_foundry`, or send alerts via `blood_communicator`.
 
 ## 5. `hproxy` safety & production operations
