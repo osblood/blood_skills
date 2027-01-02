@@ -24,6 +24,7 @@ What an agent has to know to work with the language Blood in Hero.
 | [blood_ledger_security](skills/blood_ledger_security/blood_ledger_security.md) | caller identity (`on_ledger.caller`), authorization patterns, client limits (`-32090`), and security testing |
 | [blood_ledger_db](skills/blood_ledger_db/blood_ledger_db.md) | in-memory SQLite + `store`, `[rootobject]`/`@index`, Merkle roots, immutable `fact()` rows, and off-ledger DB splits |
 | [blood_ledger_hero_os](skills/blood_ledger_hero_os/blood_ledger_hero_os.md) | integrate Blood Ledger with `hrouter`, `hnav` screens, `hflow`, `hproxy`, `hproc`, and multi-Hero Mycelium clusters |
+| [svg_create](skills/svg_create/svg_create.md) | the pictures of a book for `hdocs`: a Python script in `.svg_src/` writes `images/*.svg`; change the script, never the SVG |
 
 What is the same for Rust and Blood (oschema, intent, hview, hflow, sockets) is only in `hero_skills`.
 

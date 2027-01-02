@@ -1,0 +1,17 @@
+description = "Make the pictures of a docs book (blood_doc_generator, hdocs): one Python script per book in .svg_src writes images/*.svg, so a change is an edit and a rerun. Never hand-edit an SVG."
+technology = ["markdown", "python"]
+links = ["hero_doc_generator", "book_format", "svg_slideshow", "hero_doc_image_generator"]
+tags = ["docs", "tool"]
+
+purposes = [
+    "Set up .svg_src in a book: copy the drawing kit and widths from resources/svg_src, and keep the scripts out of the pages.",
+    "Write figures.py with one @figure function per picture, named NNN_snake_case by chapter (1xx chapter 1, 2xx chapter 2).",
+    "Run figures.py from .svg_src and fix every warning until it says 0 warnings; it writes the SVGs into images/.",
+    "Change a picture by editing its function and rerunning the script, never by editing the SVG in images/.",
+    "Link a picture from a Markdown page with a full-sentence alt text: ![...](../images/NNN_name.svg).",
+    "Use the kit: shapes, icons, text with wrapping and bold, pills, footers, and lint() for text that runs off or over.",
+    "Choose a layout and the sizes on the 1600 x 900 canvas: titles 44-52, body 26-30, nothing under 24.",
+    "Write the words of a picture from the page that shows it, and keep the page and the picture in one change.",
+    "Look at a picture with look.cjs, or read it in the book built by hdocs before the PDF.",
+    "Retire the hero_doc_generator_svg MCP route (themes, briefs, svg_generate) for books: the script replaces it.",
+]
