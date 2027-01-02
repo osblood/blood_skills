@@ -32,7 +32,7 @@ test-notes: ## The steps of blood_oschema, with the real hero_router
 test-template: ## A service from the template of blood_service: checks, unit tests, build
 	@rm -rf target/demo
 	@skills/blood_service/scripts/new_service.sh $(CURDIR)/target/demo test_blood_demo demo
-	@$(MAKE) --no-print-directory -C target/demo check build BLOOD_LIB=$(abspath $(BLOOD_LIB))
+	@$(MAKE) --no-print-directory -C target/demo check build BLOOD_LIB=$(abspath $(BLOOD_LIB)) OSCHEMA_REPO=$(abspath $(BLOOD_LIB)/../blood_oschema)
 
 test-e2e: ## The containers of blood_e2e: made in an empty repo, run, taken away. Needs hero_reflex and Podman
 	@rm -rf target/blood_e2edemo
@@ -41,7 +41,7 @@ test-e2e: ## The containers of blood_e2e: made in an empty repo, run, taken away
 	cd target/blood_e2edemo && lab test --hflow --scenario one_box .
 
 test-window: ## A window from blood_ui_debug: made, built and used. Needs `make mcp` in blood_lib
-	@rm -rf target/window/greeter target/window/lib target/window/workspace.blood target/window/package.lock target/window/Makefile target/window/lib.mk
+	@rm -rf target/window/greeter target/window/lib target/window/workspace.blood target/window/package.lock target/window/Makefile target/window/hlab.toml
 	@$(BLOOD_LIB)/scripts/new_window.sh target/window greeter
 	@$(MAKE) --no-print-directory -C target/window BLOOD_LIB=$(abspath $(BLOOD_LIB))
 	skills/blood_ui_debug/examples/greeter_test.py target/window/target/greeter
@@ -52,7 +52,7 @@ test-ui: ## The example of blood_ui_testing: harness, pictures and the live wind
 	@cp -r skills/blood_ui_testing/examples/counter/. target/counter/
 	@$(BLOOD_LIB)/scripts/use.sh target/counter
 	cd target/counter && blood pkg lock && blood --all-errors check
-	cd target/counter && { blood test --guard app & t=$$!; $(abspath $(BLOOD_LIB))/scripts/build_window.py counter.main target/counter; b=$$?; wait $$t && exit $$b; }
+	cd target/counter && { blood test --guard app & t=$$!; $(abspath $(BLOOD_LIB))/scripts/hlab.sh window counter.main target/counter; b=$$?; wait $$t && exit $$b; }
 	skills/blood_ui_testing/examples/counter_test.py target/counter/target/counter target/counter/click.json target/counter/target/snaps
 
 install: test-skills ## Install the skills for Claude Code on this machine

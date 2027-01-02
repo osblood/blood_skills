@@ -4,7 +4,7 @@
 
 The members `lib/rpcbin`, `lib/command_line`, `lib/ui_debug_api` and `lib/ui_debug` in `workspace.blood`. `make` brings them in from `../blood_lib`: /skill:blood_lib. Never change them in your own repo.
 
-Build with `../blood_lib/scripts/build_window.py PACKAGE.main target/NAME`, in the folder of your repo. It uses the UI libraries in `~/.local/blood-ui`.
+Build with `hlab window PACKAGE.main target/NAME`, in the folder of your repo. It uses the UI libraries in `~/.local/blood-ui`.
 
 ## The package
 
@@ -21,7 +21,7 @@ Package {
 }
 ```
 
-Keep each `Dep` on one line: `build_window.py` changes those lines in its own copy. Run `blood pkg lock` after a change.
+Keep each `Dep` on one line: hlab changes those lines in its own copy. Run `blood pkg lock` after a change.
 
 ```blood
 pub fn main() -> u8 {
