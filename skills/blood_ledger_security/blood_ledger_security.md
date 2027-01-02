@@ -4,10 +4,10 @@ Use this subskill whenever implementing authorization, auditing write methods, s
 
 ## 1. How caller identity is proven
 
-Every write call enters a committed block signed with **both** Ed25519 and ML-DSA-65 by the caller's `hledger client` or `hrouter`. Every node independently re-verifies both signatures during block execution, derives the 64-hex address from the public keys, checks the app's on-ledger `admins` list, and constructs `rpcbin.SessionInfo` via `on_ledger.signed_by(address, admin)`.
+Every write call enters a committed block signed with **both** Ed25519 and ML-DSA-65 by the caller's `hledger client`. Every node independently re-verifies both signatures during block execution, derives the 64-hex address from the public keys, checks the app's on-ledger `admins` list, and constructs `rpcbin.SessionInfo` via `on_ledger.signed_by(address, admin)`.
 
 **Key invariants:**
-- A 64-hex address identifies a **keypair** (a client or Hero router), not a login name.
+- A 64-hex address identifies a **keypair** (a client), not a login name.
 - Local OS root, validator node ownership, or `hrouter` admin rights grant **zero** privileges inside a ledger app.
 - Read methods (`@readonly` and generated `*_get`/`*_list`) are **unsigned**; `on_ledger` passes `on_ledger.a_reader()` (`user_key = .None`, `anonymous = true`). Calling `on_ledger.caller()?` in a read always fails. Pass queried addresses as explicit parameters.
 - **Nothing on a ledger is secret.** Every validator and follower stores all rows in plaintext. Never gate privacy behind a read method; keep confidential data off-ledger (`/skill:blood_ledger_db`).
@@ -46,7 +46,7 @@ Before shipping any ledger app, verify every single item:
 
 Local processes under the same OS account share access to client sockets (`~/hero/var/sockets/<name>/`) and `hrouter`. Protect keys with:
 - `hledger client add <name> --start start.json --free <N> --pay-a-day <AMT>`
-- `hrouter` group `rules`: `ask_above`, `most_a_day`, `calls_a_day` (unlisted write methods always ask).
+- `hrouter` signs nothing: it passes calls on to the client, for the owner of the Hero only.
 - Separate untrusted users onto separate OS accounts (or separate Heroes); every `hledger client add <name> --start start.json` already creates its own keypair, limits, and built-in Mycelium node for separate identities on one machine.
 - Handle `-32090` (waiting for user yes — approve via `hledger client yes <name> <id>` or `hnav --app hero_router/ledgers` and retry within 10 minutes) and `-32091` (denied — abort).
 

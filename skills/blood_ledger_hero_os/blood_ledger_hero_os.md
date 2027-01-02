@@ -2,36 +2,25 @@
 
 Use this subskill when connecting `blood_ledger` into Hero OS: `hrouter` (`blood_router`), `hnav` (`blood_navigator`), `hproc` (`blood_proc`), `hflow` (`blood_reflex`), `hproxy` (`blood_proxy`), `blood_db`, `blood_foundry`, and multi-Hero Mycelium clusters.
 
-## 1. Registering a ledger group in `blood_router`
+## 1. A client on the Hero: nothing to register
 
-Register the ledger once so every app on it gets a standard Hero Router route (`/<group>/<app>/api/<domain>/rpc`):
+**`hledger client` signs; `hrouter` has no key and only passes calls on.** Every client that runs on a Hero is shown by its router by itself, so each app gets `/<client>/<app>/api/<domain>/rpc`:
 
 ```bash
-hrouter call hero_router ledgers ledger_group_set '{"data":{
-  "name": "workledger",
-  "ledger": "hledger",
-  "nodes": [{"hero": "", "service": "hledger", "apps": "{app}"}],
-  "apps": [],
-  "rules": [
-    {"method": "coin/transfer", "amount": "input.amount",
-     "ask_above": 1000000000, "most_a_day": 10000000000, "calls_a_day": 200}
-  ]
-}}'
+hledger client add workledger --start start.json --free 200 --pay-a-day 10000000000
 ```
 
-- `hero: ""` targets a local `hledger` node (one local node advertises the rest). For remote nodes, pass each remote Hero's 64-hex router key and grant access on the remote Hero.
-- `apps: []` auto-discovers all apps on the ledger (~30s).
-- Any write method not listed in `rules` returns `-32090` until approved via `hnav --app hero_router/ledgers` or `hrouter call hero_router ledgers call_answer '{"id":1,"allow":true}'`.
+- Above `--free` (other writes) or `--pay-a-day` (`coin/transfer`) a call returns `-32090` until you say yes in `hnav --app hero_router/ledgers`, with `hledger client yes workledger 1`, or with `hrouter call hero_router ledgers call_answer '{"req":{"group":"workledger","id":1,"yes":true}}'`.
+- Only this Hero and its own admins get through the router; other Heroes and visitors through a proxy are refused.
 
-Essential router commands:
 ```bash
-hrouter call hero_router ledgers key_address '{}'                       # Hero's 64-hex ledger address
-hrouter call hero_router ledgers key_copy '{"password":"strong-pass"}'  # encrypted key backup (CRITICAL!)
-hrouter call hero_router ledgers group_copies '{"name":"workledger"}'   # fastest nodes + skipped reasons
-hrouter call hero_router ledgers calls_last '{"name":"workledger"}'     # audit log of signed calls
+hrouter call hero_router ledgers ledger_group_list_full                 # clients: address, apps, limits
+hrouter call hero_router ledgers group_copies '{"name":"workledger"}'   # copies, the fastest first
+hrouter call hero_router ledgers calls_last '{"name":"workledger"}'     # what it signed
+hrouter call hero_router ledgers key_out '{"req":{"text":"","password":""}}'  # the key of a router that still signed, as a file for `client add --key`
 ```
 
-Failover guarantee: if a node drops mid-write, `hrouter` queries another node for the call ID before retrying, preventing duplicate payments.
+`ledger_group_set`, `key_copy`, `key_restore` and rules for each method are gone.
 
 ## 2. Embedded `hnav` screens (`happs2/`)
 
@@ -48,26 +37,25 @@ Key rules for ledger `hview` screens:
 - Fetch the user's address in an `action` via `hero_router.ledgers.key_address()` (polled with `every 1s` while `me == ""`) and guard user queries with `when me != ""`.
 - Map error `-32090` on a single-line `fn`: `fn told(code: int, m: string) -> string = code == -32090 ? "Say yes in Ledgers, then click again." : m`.
 - Use `on click` on buttons (not form `on submit`), and always validate with `hnav --check services/<app>/happs2/<screen>`.
-- Security model: `hrouter` trusts local node screens (binary hash-checked) or requires a strict majority of remote nodes to match. Ledger screens are sandboxed to `/<group>/hero_router/` and can only call apps of their ledger plus read-only wallet status—never approve their own calls or access other Hero services.
+- Security model: the client takes the screen that so many nodes carry that at least one of them is honest. A screen can only call the apps of its ledger, `key_address` and `calls_last`: never approve its own calls or reach other Hero services.
 
-## 3. Standalone `hledger client` vs `hrouter`
+## 3. One client for each identity
 
-- Use **`hrouter` ledger groups** on Hero OS machines for unified routing, `hnav` UIs, and Hero tooling.
-- Use **`hledger client`** on headless servers/CI or when an automation agent needs an isolated signing identity with a tight `--free`/`--pay-a-day` budget.
-- Use multiple named **`hledger client add <name> --start start.json`** processes (each gets its own keypair, limits, and Mycelium node) when you need separate identities alongside a Hero OS machine's default `hrouter` key.
+- It is the same `hledger client` with or without a Hero; each has its own keypair, limits and Mycelium node.
+- Give an automation agent a client of its own with small `--free` and `--pay-a-day`.
 
 ## 4. Programming on the ledger with `hflow` (`hero_reflex`)
 
 Ledger Blood apps cannot make network calls, read private data, or span two separate apps in one call. Use `.hflow` flows (`/skill:hflow`) on `hero_reflex` whenever you need off-ledger orchestration, multi-block cross-app workflows, or Hero OS integrations:
-- **Discover typed signatures:** `curl -s --unix-socket ~/hero/var/sockets/local/hero_router/rpc.sock http://local/<group>/<app>/hflow/<domain>/interface.hflow`.
-- **Target the ledger group with `node <group>`** on each ledger step (e.g. `paid = coin.coin.transfer(...)` with `node workledger`, followed by `escrow.escrow.open_job(...)` with `node workledger` and `after paid` so it runs in a later block).
+- **Discover typed signatures:** `curl -s --unix-socket ~/hero/var/sockets/local/hero_router/rpc.sock http://local/<client>/<app>/hflow/<domain>/interface.hflow`.
+- **Target the client with `node <client>`** on each ledger step (e.g. `paid = coin.coin.transfer(...)` with `node workledger`, followed by `escrow.escrow.open_job(...)` with `node workledger` and `after paid` so it runs in a later block).
 - **Never embed `bash`/`curl`/`python` scripts in `.hflow`:** call typed OpenRPC methods directly and verify with `check.check_document` before `define.flow_import` / `run.run_flow`.
-- **Guardrails:** set `hrouter` spending `rules` first; pass `"allow_mutating": false` for read-only agent flows; pass `"sealed": true` when mixing private `blood_db` data with ledger data (blocks AI services); use `loop ... max N delay 2s until ...` instead of sleeps.
+- **Guardrails:** set the limits of the client first; pass `"allow_mutating": false` for read-only agent flows; pass `"sealed": true` when mixing private `blood_db` data with ledger data (blocks AI services); use `loop ... max N delay 2s until ...` instead of sleeps.
 - **Multi-Hero oracles:** run the same `.hflow` flow on `N` independent Heroes so each submits a signed observation to an M-of-N Blood ledger app.
 - **Ledger → Off-chain:** poll `@readonly` endpoints, mirror into `blood_db` (`/skill:hero_db`) or `blood_indexer`, store large artifacts in `blood_foundry`, or send alerts via `blood_communicator`.
 
 ## 5. `hproxy` safety & production operations
 
-- **Never expose a signing `hrouter` ledger route behind an open `hproxy` door (`/skill:hero_proxy`).** Public web portals must go through a dedicated read-only mirror service; real signing users connect with their own Hero (`hrouter`/`hnav`) or `hledger client` over Mycelium.
+- **Never expose the route of a ledger client behind an open `hproxy` door (`/skill:hero_proxy`).** Public web portals must go through a dedicated read-only mirror service; real signing users connect with their own Hero (`hrouter`/`hnav`) or `hledger client` over Mycelium.
 - **Quorum sizing:** run at least **4 validator nodes** on separate Heroes (4 tolerates 1 down; 7 tolerates 2; 10 tolerates 3). Supervise with `hproc` or `systemd` (`Restart=always`, `loginctl enable-linger`).
-- **Backups:** always back up client `key` files (`~/hero/var/hledger_client_<name>/key`) or `hrouter` `key_copy` exports—lost signing keys permanently lose access to that address.
+- **Backups:** always back up client `key` files (`~/hero/var/hledger_client_<name>/key`)—lost signing keys permanently lose access to that address.
