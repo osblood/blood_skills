@@ -1,0 +1,5 @@
+# What is in this repo. hlab has the rules: `hlab make` lists what it can do here.
+
+[[program]]
+name = "test_blood_demo"
+dir = "server"

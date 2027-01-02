@@ -5,9 +5,9 @@ tags = ["security", "core", "testing"]
 
 purposes = [
  "Use on_ledger.caller(), is_admin(), only_admin(), and only(list) to authenticate and authorize write methods.",
- "Understand how dual Ed25519 + ML-DSA-65 signatures flow from client/router through every node into rpcbin.SessionInfo.",
+ "Understand how dual Ed25519 + ML-DSA-65 signatures flow from the client through every node into rpcbin.SessionInfo.",
  "Handle anonymous read-only methods correctly and avoid leaking secrets onto a public ledger.",
  "Implement app admins, single-owner resources, multi-admin namespaces, and nested role-based groups.",
- "Configure hledger client and hrouter spending limits and handle -32090 / -32091 approval errors in clients and hview screens.",
+ "Configure hledger client spending limits and handle -32090 / -32091 approval errors in clients and hview screens.",
  "Write negative unit tests with on_ledger.signed_by() and on_ledger.a_reader() covering spoofing, replay, and rollback.",
 ]

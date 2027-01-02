@@ -1,13 +1,13 @@
-description = "The standard Makefile of a Hero service in Blood: one identical file with the same target names as the Rust repos (build, test, run, push), calling `blood` in place of lab and cargo, with what is special for a repo in repo.mk. Counterpart of one_binary_makefile in hero_skills."
+description = "How a Blood repo is built, tested, installed and pushed: hlab.toml says what is in it, hlab make does the work, and the Makefile is the same few lines everywhere. Counterpart of one_binary_makefile in hero_skills."
 technology = ["blood", "bash"]
 links = ["blood", "blood_lib", "blood_service", "blood_one_binary", "one_binary_makefile"]
 tags = ["build", "testing"]
 
 purposes = [
-    "Give a Blood repo the standard Makefile.",
-    "Know which target builds, checks, tests, installs or runs a Blood service.",
+    "Write the hlab.toml of a Blood repo: programs, windows, pictures, tasks.",
+    "Know which word builds, checks, tests, installs or runs a Blood service.",
     "Generate code from the oschemas and build in one step.",
-    "Put what only one repo needs in repo.mk.",
+    "Add a task that only one repo needs.",
     "Check that generated and copied code is what it was made from.",
     "Know what differs from the Makefile of the Rust repos.",
     "Find Blood repos that do not have the standard Makefile.",

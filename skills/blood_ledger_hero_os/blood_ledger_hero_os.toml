@@ -1,12 +1,12 @@
-description = "Integrate Blood Ledger and its apps into Hero OS with blood_router ledger groups, hnav embedded screens, hflow off-chain bridges, hproxy safety, and multi-Hero Mycelium ops."
+description = "Integrate Blood Ledger and its apps into Hero OS with ledger clients behind blood_router, hnav embedded screens, hflow off-chain bridges, hproxy safety, and multi-Hero Mycelium ops."
 technology = ["blood", "hero_router", "hero_proc", "mycelium", "rpc"]
 links = ["blood_ledger", "blood_ledger_app", "blood_ledger_security", "blood_ledger_db", "hero_router", "hero_proxy", "hview_write", "hflow", "blood_mycelium"]
 tags = ["infra", "network", "ui", "core"]
 
 purposes = [
- "Register a Blood Ledger as a named ledger group in blood_router (hrouter) with spending rules and node failover.",
- "Call ledger apps over Hero Router node-first HTTP paths (/<group>/<app>/api/<domain>/rpc) and inspect group_copies/calls_last.",
- "Build, validate, embed, and open ledger app UI screens in Hero Navigator (hnav --app <group>:<app>/<screen>).",
+ "Run an hledger client on a Hero so blood_router (hrouter) shows its apps; the client signs, the router only passes on.",
+ "Call ledger apps over Hero Router node-first HTTP paths (/<client>/<app>/api/<domain>/rpc) and inspect group_copies/calls_last.",
+ "Build, validate, embed, and open ledger app UI screens in Hero Navigator (hnav --app <client>:<app>/<screen>).",
  "Bridge off-chain Hero services (blood_db, blood_foundry, email/HTTP APIs) with ledger calls using hflow (blood_reflex).",
  "Keep signing endpoints safe behind hproxy by exposing only read-only mirrors publicly.",
  "Operate multi-Hero validator clusters (4+ nodes) over Mycelium using hproc or systemd with proper key backups.",
