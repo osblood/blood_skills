@@ -1,0 +1,14 @@
+description = "Scaffold, implement, test, upgrade (v1 to v2), and deploy OSchema apps on Blood Ledger (hledger) using new_app.sh, on_ledger.Work, coin payments, and Ledger.fact."
+technology = ["blood", "rpc", "openrpc"]
+links = ["blood_ledger", "blood_ledger_security", "blood_ledger_db", "blood_ledger_hero_os", "blood", "blood_use", "blood_oschema", "hview_write"]
+tags = ["core", "build", "testing"]
+
+purposes = [
+ "Scaffold a new Blood Ledger app folder beside blood_ledger with scripts/new_app.sh.",
+ "Define single-domain or multi-domain app schemas in services/<app>/oschemas/ and run make gen.",
+ "Implement app business logic in app/<domain>_live.blood and wire on_ledger.Work in app/main.blood.",
+ "Accept incoming coin payments via on_ledger.Ledger.fact and emit payouts for coin.collect.",
+ "Write fast in-memory unit tests in app/<app>_tests.blood without starting a ledger.",
+ "Perform live rule upgrades (v1 to v2) using on_ledger.since(n) and Work.versions() without breaking replay.",
+ "Deploy and verify an app on a 4-node local test ledger (make up, make try, dev.sh same) and on production ledgers.",
+]

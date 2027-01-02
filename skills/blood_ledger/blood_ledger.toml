@@ -1,0 +1,13 @@
+description = "Build, secure, store data in, test, and operate Blood Ledger (hledger) nodes, clients, and OSchema ledger apps in Blood and Hero OS."
+technology = ["blood", "rpc", "mycelium", "hero_router"]
+links = ["blood_ledger_app", "blood_ledger_security", "blood_ledger_db", "blood_ledger_hero_os", "blood", "blood_use", "blood_oschema", "blood_service", "blood_mycelium"]
+tags = ["core", "security", "storage", "network", "build"]
+
+purposes = [
+ "Understand Blood Ledger architecture: hledger nodes, clients, deterministic OSchema apps, and dual Ed25519 + ML-DSA-65 signatures.",
+ "Route ledger tasks to the right focused subskill: app development, caller identity/security, database/state modeling, or Hero OS integration.",
+ "Spin up a 4-node local test ledger and test client with scripts/dev.sh or Makefile targets.",
+ "Start standalone hledger nodes and named hledger client identities with spending limits.",
+ "Inspect and verify consensus agreement across nodes using Merkle state roots and integration tests.",
+ "Choose between standalone hledger client sockets and Hero OS blood_router ledger groups.",
+]

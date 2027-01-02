@@ -1,7 +1,7 @@
 description = "Put the Mycelium network in a Blood program with the library mycelium_node of the repo blood_mycelium: messages and a fast path between programs on any network, found by key, over our supernodes when nothing else gets through. The same way in every repo."
 technology = ["blood"]
 links = ["blood_lib", "blood_use", "blood_packages", "blood_apps"]
-tags = ["network", "library"]
+tags = ["network", "core"]
 purposes = [
  "Let two Blood programs on different networks talk, without a port that is open.",
  "Send messages that arrive, with an answer, or sound and pictures on the fast path.",

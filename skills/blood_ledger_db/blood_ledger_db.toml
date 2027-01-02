@@ -1,0 +1,13 @@
+description = "Model, query, index, and evolve databases in Blood Ledger apps using OSIS [rootobject], sql.sqlite.Memory, store.Place.Memory, Merkle roots, and off-ledger Hero DBs."
+technology = ["blood", "rpc", "hero_db"]
+links = ["blood_ledger", "blood_ledger_app", "blood_ledger_security", "blood_ledger_hero_os", "blood_oschema", "oschema", "hero_db", "blood_foundry"]
+tags = ["storage", "data", "core"]
+
+purposes = [
+ "Understand how sql.sqlite.Memory, store.Place.Memory, and ledger.Tree Merkle roots work inside every ledger app.",
+ "Design [rootobject] tables, @index columns, @nonblank constraints, and store.Rules hooks in .oschema.",
+ "Query and mutate rows deterministically with store.put, store.set, store.find, store.all, store.having, and store.word_cell.",
+ "Model composite lookup keys, singleton config rows, soft deletes, bounded pagination, and immutable fact() rows.",
+ "Evolve schemas across app versions without breaking genesis replay or method IDs.",
+ "Decide what belongs on-ledger vs off-ledger in blood_db, local SQLite, blood_foundry, or blood_indexer.",
+]

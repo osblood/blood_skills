@@ -19,6 +19,11 @@ What an agent has to know to work with the language Blood in Hero.
 | [blood_e2e](skills/blood_e2e/blood_e2e.md) | test a service in containers, whole Heroes of their own, and measure performance there |
 | [blood_ui_debug](skills/blood_ui_debug/blood_ui_debug.md) | see and use a Blood window as you would a web page, and make a program testable |
 | [blood_foundry](skills/blood_foundry/blood_foundry.md) | run and use the Foundry server in Blood |
+| [blood_ledger](skills/blood_ledger/blood_ledger.md) | build, secure, store data in, and operate Blood Ledger (`hledger`) nodes, clients, and apps |
+| [blood_ledger_app](skills/blood_ledger_app/blood_ledger_app.md) | scaffold, implement, test, upgrade (`v1`→`v2`), and release OSchema apps on Blood Ledger |
+| [blood_ledger_security](skills/blood_ledger_security/blood_ledger_security.md) | caller identity (`on_ledger.caller`), authorization patterns, client limits (`-32090`), and security testing |
+| [blood_ledger_db](skills/blood_ledger_db/blood_ledger_db.md) | in-memory SQLite + `store`, `[rootobject]`/`@index`, Merkle roots, immutable `fact()` rows, and off-ledger DB splits |
+| [blood_ledger_hero_os](skills/blood_ledger_hero_os/blood_ledger_hero_os.md) | integrate Blood Ledger with `hrouter`, `hnav` screens, `hflow`, `hproxy`, `hproc`, and multi-Hero Mycelium clusters |
 
 What is the same for Rust and Blood (oschema, intent, hview, hflow, sockets) is only in `hero_skills`.
 
