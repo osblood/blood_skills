@@ -10,5 +10,5 @@ purposes = [
  "Accept incoming coin payments via on_ledger.Ledger.fact and emit payouts for coin.collect.",
  "Write fast in-memory unit tests in app/<app>_tests.blood without starting a ledger.",
  "Perform live rule upgrades (v1 to v2) using on_ledger.since(n) and Work.versions() without breaking replay.",
- "Deploy and verify an app on a 4-node local test ledger (make up, make try, dev.sh same) and on production ledgers.",
+ "Deploy and verify an app on a 4-node local test ledger (make up, make try, hledger dev same) and on production ledgers.",
 ]

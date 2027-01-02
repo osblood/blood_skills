@@ -6,7 +6,7 @@ tags = ["core", "security", "storage", "network", "build"]
 purposes = [
  "Understand Blood Ledger architecture: hledger nodes, clients, deterministic OSchema apps, and dual Ed25519 + ML-DSA-65 signatures.",
  "Route ledger tasks to the right focused subskill: app development, caller identity/security, database/state modeling, or Hero OS integration.",
- "Spin up a 4-node local test ledger and test client with scripts/dev.sh or Makefile targets.",
+ "Spin up a 4-node local test ledger and test client with hledger dev or Makefile targets.",
  "Start standalone hledger nodes and named hledger client identities with spending limits.",
  "Inspect and verify consensus agreement across nodes using Merkle state roots and integration tests.",
  "Choose between standalone hledger client sockets and Hero OS blood_router ledger groups.",

@@ -90,7 +90,7 @@ Put `happ.otoml` (`O:` OTOML, `format = "hero.happ/1"`, `services = ["<app>", "h
    make up
    make try                          # deploys v1
    make try VERSION=2 LATER=40       # schedules v2 activation 40 blocks ahead
-   ~/hero/code/blood_ledger/scripts/dev.sh same <app>
+   hledger dev same <app>
    ```
 6. Production release: build per-platform binaries (`make release` for `linux-x86_64`, `linux-arm64`, `macos-arm64`), pin on build master (`hbuildmaster keep <SHA256> <WHO>`, or host at `hledger run --from` URL), and as a ledger admin run:
    ```bash

@@ -7,7 +7,7 @@ Use this subskill when designing schemas, writing `store` queries, debugging rep
 Ledger apps do **not** connect to an external DB server. Each app process boots with:
 - `sql.sqlite.Memory` — in-memory SQLite engine holding OSIS tables and secondary indexes.
 - `store.Place.Memory(NAME, mem)` — tracks canonical writes, provides per-call savepoints (`mark()` / `back(mark)`), and emits the deterministic write set (`take_writes()`) per block.
-- `ledger.Tree` — applies the block's writes to a Merkle tree, producing `turn.root` (SHA-256) compared across nodes (`dev.sh same <app>`).
+- `ledger.Tree` — applies the block's writes to a Merkle tree, producing `turn.root` (SHA-256) compared across nodes (`hledger dev same <app>`).
 
 On startup, every node replays all committed blocks for the app from block 1 into a fresh in-memory database. Failed calls roll back atomically via `store.Place.back(mark)`. Readers acquire the block gate (`gate` mutex), so reads never see half-applied blocks.
 

@@ -50,6 +50,17 @@ make test-apps        # app rules + live upgrade under load
 make test-manual      # verifies manual app-building steps
 make test-e2e         # 5 isolated containers (3 nodes + Ann + Bob)
 
+# Local 4-node dev ledger (built straight into hledger — no shell scripts)
+hledger dev up [--nodes 4] [--ledger NAME] [--client NAME] [--port 47820]
+hledger dev app coin target/hcoin [VERSION [LATER]]
+hledger dev me
+hledger dev money <ADDRESS> [AMOUNT]
+hledger dev call coin total_supply '{}'
+hledger dev same coin
+hledger dev status
+hledger dev screens
+hledger dev down
+
 # Standalone client lifecycle
 hledger client add alice --start start.json --free 100 --pay-a-day 5000000000
 hledger client list
